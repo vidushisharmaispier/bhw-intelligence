@@ -1,0 +1,226 @@
+// BHW Intelligence database: 10 tables.
+// Login is one fixed email + password from environment variables, so there are no user tables.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Each file you upload, its totals, and a gzipped copy of the original.
+model Upload {
+  id               String        @id @default(cuid())
+  fileName         String
+  fileHash         String        @unique // SHA-256 of the JSON: the same file twice is the same upload
+  sizeBytes        Int
+  exportedAt       DateTime?
+  windowHours      Int?
+  status           String        @default("processing") // processing | done | failed
+  threadsTotal     Int           @default(0)
+  threadsNew       Int           @default(0)
+  threadsUpdated   Int           @default(0)
+  threadsUnchanged Int           @default(0)
+  threadsSkipped   Int           @default(0)
+  postsNew         Int           @default(0)
+  skipped          Json? // [{ position, reason }]
+  summary          Json? // categories, date range, timings
+  error            String?
+  rawGzip          Bytes?
+  createdAt        DateTime      @default(now())
+  finishedAt       DateTime?
+  daily            ThreadDaily[]
+
+  @@index([createdAt])
+}
+
+// One BHW thread, keyed by BHW's own thread number (the number at the end of the URL).
+model Thread {
+  id               String           @id @default(cuid())
+  bhwId            String           @unique
+  sourceId         String? // the exporter's own id
+  url              String
+  title            String
+  author           String
+  forumCategory    String // BHW main category, cleaned
+  forumSection     String // BHW sub-forum, cleaned
+  isMarketplace    Boolean          @default(false)
+  startedAt        DateTime? // date of the first post
+  lastActivityAt   DateTime?
+  bhwReplyCount    Int              @default(0) // BHW's own reply count
+  postCount        Int              @default(0) // posts we actually hold
+  textDownloaded   Boolean          @default(false) // false until a file brings the first post's text
+  repliesTruncated Boolean          @default(false) // the exporter cut the replies at 100
+  // Your workflow
+  status           String           @default("new") // new | reviewed | saved | ready | replied | dismissed
+  repliedWith      String? // account name used
+  replyUrl         String?
+  notes            String?
+  followUpAt       DateTime?
+  // Analysis (steps 2 and 3)
+  topicId          String?
+  topic            Topic?           @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  needsAnalysis    Boolean          @default(true)
+  matchedAt        DateTime? // when topic and account matching last ran; empty means "sort again"
+  firstSeenAt      DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  posts            Post[]
+  daily            ThreadDaily[]
+  analysis         Analysis?
+  suggestedReplies SuggestedReply[]
+  activity         Activity[]
+  matches          ServiceMatch[]
+
+  @@index([lastActivityAt])
+  @@index([forumCategory, forumSection])
+  @@index([status])
+  @@index([author])
+  @@index([topicId])
+  @@index([matchedAt])
+}
+
+// The first post and every reply, saved once by BHW's own post number.
+model Post {
+  id            String    @id @default(cuid())
+  bhwId         String    @unique
+  threadId      String
+  thread        Thread    @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  author        String
+  content       String
+  postedAt      DateTime?
+  isOpeningPost Boolean   @default(false)
+  mentions      String[] // @names found in the text
+  contentHash   String
+  createdAt     DateTime  @default(now())
+
+  @@index([threadId, postedAt])
+  @@index([author])
+}
+
+// What each day's file said about each thread.
+model ThreadDaily {
+  id             String    @id @default(cuid())
+  threadId       String
+  thread         Thread    @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  uploadId       String
+  upload         Upload    @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+  bhwReplyCount  Int
+  postsInFile    Int
+  newPosts       Int
+  lastActivityAt DateTime?
+  syncStatus     String?
+  createdAt      DateTime  @default(now())
+
+  @@unique([threadId, uploadId])
+  @@index([uploadId])
+}
+
+// Categories and topics with their keywords (step 2).
+model Topic {
+  id        String   @id @default(cuid())
+  category  String
+  name      String
+  keywords  String[]
+  sortOrder Int      @default(0)
+  threads   Thread[]
+
+  @@unique([category, name])
+}
+
+// Your BHW seller accounts (step 2).
+model Account {
+  id         String           @id @default(cuid())
+  name       String           @unique
+  sortOrder  Int              @default(0) // when two accounts fit a thread equally, the earlier one is suggested first
+  isActive   Boolean          @default(true)
+  replyStyle String?
+  services   Service[]
+  analyses   Analysis[]
+  replies    SuggestedReply[]
+  createdAt  DateTime         @default(now())
+}
+
+// Each account's services and keywords (step 2).
+model Service {
+  id          String     @id @default(cuid())
+  accountId   String
+  account     Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  keywords    String[]
+  sortOrder   Int        @default(0)
+  isActive    Boolean    @default(true)
+  analyses    Analysis[]
+  matches     ServiceMatch[]
+
+  @@unique([accountId, name])
+}
+
+/// A service whose keywords appear in a thread's title or first post (step 2 matching).
+model ServiceMatch {
+  threadId  String
+  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  serviceId String
+  service   Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  score     Int // 3 per keyword in the title, 1 per keyword only in the first post
+  keywords  String[] // the keywords that were found
+
+  @@id([threadId, serviceId])
+  @@index([serviceId])
+}
+
+// Priority, chosen account, reason, budget, deadline and evidence quotes (step 3).
+model Analysis {
+  threadId          String   @id
+  thread            Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  priority          String // high | medium | low | none
+  intent            String // hiring | potential_client | question | discussion | none
+  isPotentialClient Boolean  @default(false)
+  isConfirmedClient Boolean  @default(false) // only ever set by you
+  accountId         String?
+  account           Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  serviceId         String?
+  service           Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  reason            String?
+  budget            String? // only when written in the post
+  timeline          String? // only when written in the post
+  evidence          Json? // [{ postBhwId, quote }]
+  confidence        Float?
+  nextAction        String?
+  model             String?
+  analyzedAt        DateTime @default(now())
+
+  @@index([priority])
+  @@index([accountId])
+}
+
+// Every draft reply (step 3).
+model SuggestedReply {
+  id          String   @id @default(cuid())
+  threadId    String
+  thread      Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  accountId   String?
+  account     Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  instruction String // generate | regenerate | shorter | longer | professional | casual | manual_edit
+  content     String
+  model       String?
+  createdAt   DateTime @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+// Every status change, note, login attempt and import event.
+model Activity {
+  id        BigInt   @id @default(autoincrement())
+  threadId  String?
+  thread    Thread?  @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  action    String
+  detail    Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([threadId, createdAt])
+  @@index([action, createdAt])
+}

@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+/* Light is the default; dark mode is the .dark class on <html>, set by the theme switch. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --bg: #eef3f2;
+  --surface: #ffffff;
+  --raised: #f5f8f7;
+  --line: #e0e8e5;
+  --line-strong: #cdd8d4;
+  --ink: #0f1f1c;
+  --muted: #4f625d;
+  --faint: #84948f;
+  --accent: #0d9488;
+  --accent-ink: #ffffff;
+  --accent-soft: #ddf3ef;
+  --fresh: #059669;
+  --fresh-soft: #dbf4e9;
+  --warn: #b45309;
+  --warn-soft: #fdf0d9;
+  --danger: #be123c;
+  --danger-soft: #fde7ec;
+  --shadow: 0 1px 2px rgb(15 31 28 / 0.04), 0 4px 16px -8px rgb(15 31 28 / 0.08);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #081113;
+  --surface: #0f1b1e;
+  --raised: #142427;
+  --line: #1c2e32;
+  --line-strong: #284047;
+  --ink: #e5efed;
+  --muted: #93a8a3;
+  --faint: #627877;
+  --accent: #2dd4bf;
+  --accent-ink: #052421;
+  --accent-soft: rgb(45 212 191 / 0.13);
+  --fresh: #34d399;
+  --fresh-soft: rgb(52 211 153 / 0.13);
+  --warn: #fbbf24;
+  --warn-soft: rgb(251 191 36 / 0.12);
+  --danger: #fb7185;
+  --danger-soft: rgb(251 113 133 / 0.12);
+  --shadow: none;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-fresh: var(--fresh);
+  --color-fresh-soft: var(--fresh-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow-panel: var(--shadow);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+mark {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 3px;
+  padding: 0 2px;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+/* Sign-in page: the three steps light up one after another on a 9 second loop,
+   while two soft glows drift behind them. Turned off when the device asks for less motion. */
+.login-step-text { animation: login-step-text 9s infinite both; }
+.login-step-dot { animation: login-step-dot 9s infinite both; }
+.login-step-icon { animation: login-step-icon 9s infinite both; }
+.login-line-1 { transform-origin: top; animation: login-line-1 9s ease-in-out infinite both; }
+.login-line-2 { transform-origin: top; animation: login-line-2 9s ease-in-out infinite both; }
+.login-glow-a { animation: login-glow-a 16s ease-in-out infinite alternate; }
+.login-glow-b { animation: login-glow-b 20s ease-in-out infinite alternate; }
+
+@keyframes login-step-text {
+  0% { opacity: 0.5; }
+  4%, 30% { opacity: 1; }
+  35%, 100% { opacity: 0.5; }
+}
+@keyframes login-step-dot {
+  0% { background-color: rgb(255 255 255 / 0.08); color: #fff; box-shadow: 0 0 0 0 rgb(52 211 153 / 0); }
+  4%, 30% { background-color: #34d399; color: #053b33; box-shadow: 0 0 0 8px rgb(52 211 153 / 0.18); }
+  35%, 100% { background-color: rgb(255 255 255 / 0.08); color: #fff; box-shadow: 0 0 0 0 rgb(52 211 153 / 0); }
+}
+@keyframes login-step-icon {
+  0%, 4% { transform: translateY(0) scale(1); }
+  8% { transform: translateY(-3px) scale(1.12); }
+  12% { transform: translateY(0) scale(1); }
+  16% { transform: translateY(-2px) scale(1.06); }
+  20%, 100% { transform: translateY(0) scale(1); }
+}
+@keyframes login-line-1 {
+  0% { transform: scaleY(0); opacity: 1; }
+  30%, 95% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+@keyframes login-line-2 {
+  0%, 33% { transform: scaleY(0); opacity: 1; }
+  63%, 95% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+@keyframes login-glow-a {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(140px, 120px) scale(1.25); }
+}
+@keyframes login-glow-b {
+  from { transform: translate(0, 0) scale(1.1); }
+  to { transform: translate(-160px, -100px) scale(0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-step-text,
+  .login-step-dot,
+  .login-step-icon,
+  .login-line-1,
+  .login-line-2,
+  .login-glow-a,
+  .login-glow-b { animation: none !important; }
+}
