@@ -194,3 +194,9 @@ mark {
   .login-glow-a,
   .login-glow-b { animation: none !important; }
 }
+
+/* The moving bar while an upload is being processed. */
+@keyframes slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
