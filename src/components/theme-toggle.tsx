@@ -3,6 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
+import { THEME_COOKIE, saveLook } from "@/lib/look";
 
 // The theme lives on <html class="dark">; this reads it and re-renders when it changes.
 function subscribe(onChange: () => void) {
@@ -12,17 +13,15 @@ function subscribe(onChange: () => void) {
 }
 const isDark = () => document.documentElement.classList.contains("dark");
 
-/** Switches between the dark and light look. `compact` shows a round icon button. */
-export function ThemeToggle({ className, compact = false }: { className?: string; compact?: boolean }) {
-  // Dark is the default, so the server assumes dark.
-  const dark = useSyncExternalStore(subscribe, isDark, () => true);
+/** Switches between the dark and light look. `compact` shows a round icon button.
+ *  `initialDark` is what the server drew (from the theme cookie), so the icon is right from the start. */
+export function ThemeToggle({ className, compact = false, initialDark = true }: { className?: string; compact?: boolean; initialDark?: boolean }) {
+  const dark = useSyncExternalStore(subscribe, isDark, () => initialDark);
 
   function toggle() {
     const next = !dark;
     document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem("theme", next ? "dark" : "light");
-    } catch {}
+    saveLook(THEME_COOKIE, next ? "dark" : "light");
   }
 
   const Icon = dark ? Sun : Moon;

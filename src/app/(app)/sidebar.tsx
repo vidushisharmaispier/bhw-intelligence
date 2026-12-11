@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { logoutAction } from "@/app/login/actions";
 import { Brand, BrandMark } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { SIDEBAR_COOKIE, saveLook } from "@/lib/look";
 
 const GROUPS = [
   {
@@ -38,8 +39,8 @@ const GROUPS = [
   },
 ];
 
-// Whether the sidebar is shrunk to icons lives on <html class="rail">, set before the page
-// paints (see the root layout) so it never jumps.
+// Whether the sidebar is shrunk to icons lives on <html class="rail">, which the server sets from
+// a cookie (see the root layout) so it never jumps.
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
@@ -115,11 +116,13 @@ function LogoutRow({ email }: { email: string }) {
   );
 }
 
-export function AppFrame({ email, children }: { email: string; children: React.ReactNode }) {
+export function AppFrame({
+  email, initialDark, initialRail, children,
+}: { email: string; initialDark: boolean; initialRail: boolean; children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const isActive = useActive();
-  const rail = useSyncExternalStore(subscribe, isRail, () => false);
+  const rail = useSyncExternalStore(subscribe, isRail, () => initialRail);
   const [drawer, setDrawer] = useState(false); // the phone menu
 
   const current = GROUPS.flatMap((g) => g.links.map((l) => ({ ...l, group: g.name }))).find((l) => isActive(l.href));
@@ -127,9 +130,7 @@ export function AppFrame({ email, children }: { email: string; children: React.R
   function toggleRail() {
     const next = !rail;
     document.documentElement.classList.toggle("rail", next);
-    try {
-      localStorage.setItem("sidebar", next ? "rail" : "full");
-    } catch {}
+    saveLook(SIDEBAR_COOKIE, next ? "rail" : "full");
   }
 
   // Escape closes the phone menu.
@@ -243,7 +244,7 @@ export function AppFrame({ email, children }: { email: string; children: React.R
                   />
                 </form>
               ) : null}
-              <ThemeToggle compact />
+              <ThemeToggle compact initialDark={initialDark} />
             </div>
           </div>
         </header>
