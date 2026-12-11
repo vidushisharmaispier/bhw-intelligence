@@ -44,9 +44,12 @@ In your DigitalOcean Postgres cluster:
 
 1. **Users & Databases** → add a database named `bhw_intelligence`.
 2. **Connection Pools** → create a pool: name `bhw_intelligence_pool`, database `bhw_intelligence`, mode **Transaction**, size 10.
-3. **Network Access** (trusted sources): Vercel connects from changing IP addresses, so a list of trusted sources blocks it. DigitalOcean doesn't accept an "allow every IP" rule (0.0.0.0/0), so the choices are:
-   - remove every entry, so any IP can connect (the database still needs the password and an encrypted connection). This covers every database in the cluster; or
-   - Vercel Pro with **Static IPs** (with "route build traffic" on, since the build updates the database), and add those IPs here.
+3. **Network Access** (trusted sources) stays as it is. Vercel connects from changing IP addresses, which the list can't hold, so on Vercel the app reaches the database through a small relay on your **telegram-channel-db** droplet (already a trusted source):
+
+   - Copy the script to the droplet and run it once as root: `scp scripts/setup-db-relay.sh root@168.144.217.180:` then, on the droplet, `bash setup-db-relay.sh`.
+   - It installs PgBouncer on port 6432, creates a database user `bhw_app` that can only use `bhw_intelligence`, hands it the app's tables (so database updates still work), and prints the values for Vercel: `DATABASE_URL`, `DIRECT_URL` and `DATABASE_CA_CERT`.
+   - The relay knows only this one database and this one user; other databases in the cluster can't be reached through it. Connections are encrypted, and the app checks the droplet's certificate.
+   - Running it again is safe: it gives `bhw_app` a new password and prints new values.
 
 ### 2. Vercel
 
@@ -55,15 +58,15 @@ In your DigitalOcean Postgres cluster:
 
 | Name | Value |
 | --- | --- |
-| `DATABASE_URL` | The **pool** connection string (port 25061) |
-| `DIRECT_URL` | The normal connection string for `bhw_intelligence` (port 25060) |
+| `DATABASE_URL` | From `setup-db-relay.sh` (the relay, port 6432) |
+| `DIRECT_URL` | From `setup-db-relay.sh` (the relay's `bhw_intelligence_direct`) |
 | `ADMIN_EMAIL` | The email you log in with |
 | `ADMIN_PASSWORD` | A long password |
 | `SESSION_SECRET` | Any random text, 32+ characters |
 | `OPENAI_API_KEY` | Your OpenAI API key |
 | `OPENAI_MODEL` | Optional, default `gpt-6-luna` |
 | `AI_DAILY_LIMIT` | Optional, default `200` |
-| `DATABASE_CA_CERT` | Recommended: DigitalOcean's CA certificate, so the app also checks the database's certificate |
+| `DATABASE_CA_CERT` | From `setup-db-relay.sh`: the droplet's certificate, all lines from BEGIN to END |
 
 3. Deploy. On Vercel the `vercel-build` script runs, which applies database changes (`prisma migrate deploy`) before building.
 

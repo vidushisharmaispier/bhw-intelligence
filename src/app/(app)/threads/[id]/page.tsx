@@ -61,7 +61,7 @@ export default async function ThreadPage({ params }: PageProps<"/threads/[id]">)
       suggestedReplies: { orderBy: { createdAt: "desc" }, take: 1, select: { content: true, accountId: true } },
       activity: { where: { action: { not: "ai_call" } }, orderBy: { createdAt: "desc" }, take: 12 },
       posts: { orderBy: [{ postedAt: "asc" }, { bhwId: "asc" }] },
-      daily: { orderBy: { createdAt: "desc" }, include: { upload: { select: { createdAt: true, exportedAt: true } } } },
+      daily: { orderBy: { upload: { dataDate: "desc" } }, include: { upload: { select: { dataDate: true } } } },
     },
   });
   if (!thread) notFound();
@@ -282,7 +282,7 @@ export default async function ThreadPage({ params }: PageProps<"/threads/[id]">)
               <ol className="space-y-2.5">
                 {thread.daily.map((d) => (
                   <li key={d.id} className="flex items-baseline justify-between gap-3 text-[13.5px]">
-                    <span className="text-muted">{formatDate(d.upload.exportedAt ?? d.upload.createdAt, false)}</span>
+                    <span className="text-muted">{formatDate(d.upload.dataDate, false)}</span>
                     <span className="tabular-nums">
                       {formatNumber(d.bhwReplyCount)} replies
                       {d.newPosts > 0 ? <span className="ml-1.5 font-semibold text-fresh">+{formatNumber(d.newPosts)}</span> : null}

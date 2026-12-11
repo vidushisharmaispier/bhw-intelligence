@@ -43,8 +43,8 @@ export default async function ThreadsPage({ searchParams }: PageProps<"/threads"
 
   const latest = await db.upload.findFirst({
     where: { status: "done" },
-    orderBy: { createdAt: "desc" },
-    select: { id: true, createdAt: true, exportedAt: true, threadsNew: true, postsNew: true },
+    orderBy: [{ dataDate: "desc" }, { createdAt: "desc" }],
+    select: { id: true, dataDate: true, threadsNew: true, postsNew: true },
   });
 
   const [allThreads, allPosts, hiring, missingText, threadsWithNew] = await Promise.all([
@@ -142,7 +142,7 @@ export default async function ThreadsPage({ searchParams }: PageProps<"/threads"
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           {latest ? (
             <div>
-              <p className="text-[15px] text-white/70">Last upload: {formatDate(latest.exportedAt ?? latest.createdAt)}</p>
+              <p className="text-[15px] text-white/70">Last upload: {formatDate(latest.dataDate)}</p>
               <p className="mt-3 text-[44px] leading-none font-bold tracking-[-0.03em] sm:text-[56px]">
                 {formatNumber(latest.postsNew)} <span className="text-[#fdba74]">new {latest.postsNew === 1 ? "reply" : "replies"}</span>
               </p>
@@ -232,7 +232,7 @@ export default async function ThreadsPage({ searchParams }: PageProps<"/threads"
           <ul className="divide-y divide-line">
             {threads.map((t) => {
               const added = newReplies.get(t.id) ?? 0;
-              const isNewThread = latest ? t.firstSeenAt >= latest.createdAt : false;
+              const isNewThread = latest ? t.firstSeenAt >= latest.dataDate : false;
               return (
                 <li key={t.id} className="group relative flex gap-3.5 px-4 py-3.5 hover:bg-raised sm:px-5">
                   <Avatar name={t.author} size={34} className="mt-0.5" />

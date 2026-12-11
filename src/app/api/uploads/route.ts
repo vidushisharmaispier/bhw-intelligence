@@ -2,6 +2,7 @@ import { gunzipSync } from "node:zlib";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { dayString, isDayString } from "@/lib/dates";
 import { ImportError, importExport } from "@/modules/import/run";
 
 // A daily file imports in a few seconds; this leaves plenty of room.
@@ -20,6 +21,12 @@ export async function POST(request: NextRequest) {
   const fileName = decodeURIComponent(request.headers.get("x-file-name") ?? "upload.json").slice(0, 200);
   if (!fileName.toLowerCase().endsWith(".json")) return error(400, "invalid_file", "Only .json files can be uploaded.");
 
+  // The day the file is from, when an older file is uploaded late. Empty means today.
+  const forDay = (request.headers.get("x-file-day") ?? "").trim() || undefined;
+  if (forDay && (!isDayString(forDay) || forDay > dayString(new Date()) || forDay < "2020-01-01")) {
+    return error(400, "invalid_date", "Pick a day that isn't in the future.");
+  }
+
   let body: Buffer;
   try {
     const raw = Buffer.from(await request.arrayBuffer());
@@ -31,7 +38,7 @@ export async function POST(request: NextRequest) {
   if (body.length > MAX_JSON_BYTES) return error(413, "too_large", "The file is larger than 50 MB.");
 
   try {
-    const summary = await importExport({ fileName, jsonText: body.toString("utf8") });
+    const summary = await importExport({ fileName, jsonText: body.toString("utf8"), forDay });
     return NextResponse.json({ summary });
   } catch (err) {
     if (err instanceof ImportError) return error(400, "invalid_file", err.message);
@@ -44,7 +51,7 @@ export async function POST(request: NextRequest) {
 export async function GET() {
   if (!(await getSession())) return error(401, "unauthorized", "Please log in.");
   const uploads = await db.upload.findMany({
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ dataDate: "desc" }, { createdAt: "desc" }],
     take: 100,
     omit: { rawGzip: true, skipped: true, summary: true },
   });

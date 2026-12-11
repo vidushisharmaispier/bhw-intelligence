@@ -17,7 +17,7 @@ export function UploadStatus({ status }: { status: string }) {
 
 export default async function UploadHistoryPage() {
   const uploads = await db.upload.findMany({
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ dataDate: "desc" }, { createdAt: "desc" }],
     take: 200,
     omit: { rawGzip: true, skipped: true, summary: true },
   });
@@ -26,7 +26,7 @@ export default async function UploadHistoryPage() {
     <div className="mx-auto max-w-[1360px]">
       <PageHeader
         title="Upload history"
-        description="Every file you uploaded, newest first, and what it added."
+        description="Every file you uploaded, by the day it's from (newest first), and what it added."
         actions={<Link href="/upload" className={buttonClass("primary")}>Upload JSON</Link>}
       />
 
@@ -43,6 +43,7 @@ export default async function UploadHistoryPage() {
             <thead>
               <tr className="border-b border-line bg-raised text-left text-[13px] text-muted">
                 <th className="px-6 py-3 font-medium">File</th>
+                <th className="px-3 py-3 font-medium">File from</th>
                 <th className="px-3 py-3 font-medium">Uploaded</th>
                 <th className="px-3 py-3 font-medium">Status</th>
                 <th className="px-3 py-3 text-right font-medium">Threads</th>
@@ -63,6 +64,7 @@ export default async function UploadHistoryPage() {
                       {u.exportedAt ? `, exported ${formatDate(u.exportedAt)}` : ""}
                     </div>
                   </td>
+                  <td className="px-3 py-3 whitespace-nowrap font-medium">{formatDate(u.dataDate, false)}</td>
                   <td className="px-3 py-3 whitespace-nowrap text-muted">{formatDate(u.createdAt)}</td>
                   <td className="px-3 py-3"><UploadStatus status={u.status} /></td>
                   <td className="px-3 py-3 text-right tabular-nums">{formatNumber(u.threadsTotal)}</td>

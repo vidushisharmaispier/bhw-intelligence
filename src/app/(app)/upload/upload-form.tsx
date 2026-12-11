@@ -6,6 +6,8 @@ import { FileJson, UploadCloud, CheckCircle2, AlertCircle, X } from "lucide-reac
 import { Button, buttonClass } from "@/components/ui/button";
 import { Card, Figures, IconTile, StatCard } from "@/components/ui/card";
 import { cn, formatBytes, formatDate, formatNumber } from "@/lib/utils";
+import { fieldClass } from "@/components/ui/input";
+import { dayString, longDay } from "@/lib/dates";
 
 type Preview = {
   threads: number;
@@ -69,6 +71,14 @@ function previewExport(text: string): Preview {
   };
 }
 
+/** The day a file is most likely from: its export date, else its newest thread activity, never after today. */
+function guessDay(p: Preview) {
+  const today = dayString(new Date());
+  const from = p.exportedAt ?? p.to;
+  const d = from && !Number.isNaN(Date.parse(from)) ? dayString(new Date(from)) : today;
+  return d > today ? today : d;
+}
+
 async function gzip(file: File) {
   const stream = file.stream().pipeThrough(new CompressionStream("gzip"));
   return new Blob([await new Response(stream).arrayBuffer()]);
@@ -85,6 +95,8 @@ export function UploadForm() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [day, setDay] = useState(""); // the day the file is from
+  const today = dayString(new Date());
 
   const busy = phase === "uploading" || phase === "importing" || phase === "checking";
   const step = phase === "idle" || phase === "error" ? (preview ? 1 : 0) : phase === "checking" || phase === "ready" ? 1 : 2;
@@ -112,7 +124,9 @@ export function UploadForm() {
     if (f.size > MAX_BYTES) return fail("This file is larger than 50 MB.");
     setPhase("checking");
     try {
-      setPreview(previewExport(await f.text()));
+      const p = previewExport(await f.text());
+      setPreview(p);
+      setDay(guessDay(p));
       setPhase("ready");
     } catch (e) {
       fail(e instanceof SyntaxError ? "This file isn't valid JSON. Check that it's the BHW export." : (e as Error).message);
@@ -133,6 +147,7 @@ export function UploadForm() {
           xhr.setRequestHeader("content-type", "application/octet-stream");
           xhr.setRequestHeader("x-gzip", "1");
           xhr.setRequestHeader("x-file-name", encodeURIComponent(file.name));
+          if (day && day !== today) xhr.setRequestHeader("x-file-day", day);
           xhr.upload.onprogress = (e) => e.lengthComputable && setProgress(Math.round((e.loaded / e.total) * 100));
           xhr.upload.onload = () => setPhase("importing");
           xhr.onload = () => {
@@ -286,9 +301,26 @@ export function UploadForm() {
                 </div>
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-[13px] text-muted">Looks right? Import it to add these threads and replies.</p>
-                <Button onClick={upload} disabled={phase !== "ready"}>Import file</Button>
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <label htmlFor="file-day" className="text-[13px] font-medium">This file is from</label>
+                  <input
+                    id="file-day"
+                    type="date"
+                    value={day}
+                    max={today}
+                    min="2020-01-01"
+                    required
+                    onChange={(e) => setDay(e.target.value)}
+                    className={cn(fieldClass, "mt-1.5 block w-48 rounded-full px-4 [color-scheme:light] dark:[color-scheme:dark]")}
+                  />
+                  <p className="mt-1.5 max-w-md text-xs text-muted">
+                    {day && day < today
+                      ? `An older file: its new threads and replies count for ${longDay(day)}, and it won't replace anything newer.`
+                      : "Picked from the file. Change it if you're uploading an older file late."}
+                  </p>
+                </div>
+                <Button onClick={upload} disabled={phase !== "ready" || !day || day > today}>Import file</Button>
               </div>
             )}
           </div>

@@ -49,3 +49,23 @@ export function longDay(day: string) {
   );
   return `${parts.weekday} ${parts.day} ${parts.month} ${parts.year}`;
 }
+
+/** True for a real calendar day written as "2026-12-08". */
+export function isDayString(s: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
+}
+
+/**
+ * The moment an uploaded file's data is from.
+ * - No day picked, or today: the export time if the file has one, otherwise now.
+ * - An earlier day: the export time if it falls on that day, otherwise the end of that day,
+ *   so the file sorts after anything else from that day and before the next day.
+ */
+export function fileMoment(day: string | undefined, exportedAt: Date | null, now = new Date()) {
+  const today = dayString(now);
+  if (!day || day === today) return exportedAt && dayString(exportedAt) === today ? exportedAt : now;
+  if (exportedAt && dayString(exportedAt) === day) return exportedAt;
+  const next = new Date(`${day}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return new Date(dayStart(next.toISOString().slice(0, 10)).getTime() - 1000);
+}

@@ -31,7 +31,7 @@ export default async function UploadReportPage({ params }: PageProps<"/uploads/[
         <UploadStatus status={upload.status} />
       </div>
       <p className="mt-1 text-sm text-muted">
-        Uploaded {formatDate(upload.createdAt)}, {formatBytes(upload.sizeBytes)}
+        File from {formatDate(upload.dataDate, false)}, uploaded {formatDate(upload.createdAt)}, {formatBytes(upload.sizeBytes)}
         {upload.exportedAt ? `, exported ${formatDate(upload.exportedAt)}` : ""}
         {summary.durationMs ? `, imported in ${(summary.durationMs / 1000).toFixed(1)} seconds` : ""}.
       </p>

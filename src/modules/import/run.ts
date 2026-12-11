@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { db } from "@/lib/db";
+import { fileMoment } from "@/lib/dates";
 import { sortPendingThreads } from "@/modules/matching/match";
 import { Prisma } from "@/generated/prisma/client";
 import {
@@ -47,7 +48,12 @@ const iso = (d: Date | null) => (d ? d.toISOString() : null);
  * - nothing is deleted because it is missing from a file;
  * - an older file never overwrites newer thread details.
  */
-export async function importExport(input: { fileName: string; jsonText: string }): Promise<ImportSummary> {
+export async function importExport(input: {
+  fileName: string;
+  jsonText: string;
+  /** The day the file is from ("2026-12-08"), when it is uploaded late. Leave out for today's file. */
+  forDay?: string;
+}): Promise<ImportSummary> {
   const started = Date.now();
   const fileHash = createHash("sha256").update(input.jsonText).digest("hex");
 
@@ -75,6 +81,8 @@ export async function importExport(input: { fileName: string; jsonText: string }
     throw new ImportError('This doesn\'t look like a BHW export: it needs a "threads" list.');
   }
   const exportData = parsed.data;
+  const exportedAt = exportData.exported_at ? new Date(exportData.exported_at) : null;
+  const dataDate = fileMoment(input.forDay, exportedAt && !Number.isNaN(exportedAt.getTime()) ? exportedAt : null);
 
   const upload = await db.upload.create({
     data: {
@@ -82,6 +90,7 @@ export async function importExport(input: { fileName: string; jsonText: string }
       fileHash,
       sizeBytes: Buffer.byteLength(input.jsonText),
       exportedAt: exportData.exported_at ? new Date(exportData.exported_at) : null,
+      dataDate,
       windowHours: exportData.window_hours ?? null,
       threadsTotal: exportData.threads.length,
       rawGzip: new Uint8Array(gzipSync(input.jsonText)),
@@ -143,11 +152,17 @@ export async function importExport(input: { fileName: string; jsonText: string }
           bhwReplyCount: t.bhwReplyCount,
           repliesTruncated: t.repliesTruncated,
           textDownloaded: t.hasText,
+          firstSeenAt: dataDate,
         })),
         select: { id: true, bhwId: true },
         skipDuplicates: true,
       });
       for (const c of created) threadIdByBhwId.set(c.bhwId, c.id);
+    }
+    // A thread that a later file brought in first, but that is already in this older file, was first seen on this file's day.
+    const knownIds = threads.filter((t) => existing.has(t.bhwId)).map((t) => existing.get(t.bhwId)!.id);
+    for (const ids of chunk(knownIds, 1000)) {
+      await db.thread.updateMany({ where: { id: { in: ids }, firstSeenAt: { gt: dataDate } }, data: { firstSeenAt: dataDate } });
     }
 
     // ---------- 4. Posts: add new ones, update edited ones ----------
