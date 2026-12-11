@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/session-token";
 
-// Every page and API route needs the login, except the login page itself.
-const PUBLIC_PATHS = ["/login"];
+// Every page and API route needs the login, except the login page itself
+// and the daily scheduled job, which checks its own secret (CRON_SECRET).
+const PUBLIC_PATHS = ["/login", "/api/cron/slack-import"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

@@ -86,7 +86,7 @@ Sort every thread again without the browser: `npm run sort-threads`
 
 ### After pulling new code
 
-Run `npx prisma migrate deploy` once, so your database gets any new tables. On Vercel this happens by itself on every deploy.
+`npm run dev` first updates the database code and applies any new database changes, then starts the app. After pulling new code, just restart it.
 
 ## How imports avoid duplicates
 
@@ -98,3 +98,19 @@ Run `npx prisma migrate deploy` once, so your database gets any new tables. On V
 ## Built with
 
 Next.js 16, Tailwind CSS, Prisma 7 with PostgreSQL, deployed on Vercel.
+
+## Daily file from Slack
+
+BHW Bot posts the day's export in `#bhw-planner` at 11:00. The app picks it up, imports it for the day it was posted, and replies under the Slack message with what it added. The Upload page also has a **Check Slack now** button. A Slack file is imported only once, however often the check runs.
+
+1. **Slack app:** at api.slack.com/apps, **Create New App → From scratch**, in your workspace. Under **OAuth & Permissions → Bot Token Scopes** add `groups:history` (for a private channel; `channels:history` for a public one), `files:read` and `chat:write`. **Install to Workspace**, then copy the **Bot User OAuth Token** (`xoxb-…`).
+2. In `#bhw-planner`, type `/invite @your-app-name`.
+3. Add to Vercel (and `.env` on your PC): `SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID` (e.g. `C0CQWRLMBE0`), `CRON_SECRET` (random text, 16+ characters). Redeploy.
+4. **Timing, 11:00 to 11:30:** Vercel's free plan runs its daily job (`vercel.json`) only somewhere between 11:30 and 12:30, so the droplet calls the app at 11:05, 11:15 and 11:25 India time. On the droplet (its clock is UTC; check with `date`), run once, with your secret and app address:
+
+   ```
+   (crontab -l 2>/dev/null; echo '35,45,55 5 * * * curl -fsS -m 290 -H "Authorization: Bearer YOUR_CRON_SECRET" https://YOUR-APP.vercel.app/api/cron/slack-import > /dev/null') | crontab -
+   ```
+
+   Vercel's own job stays as a backup.
+

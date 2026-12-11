@@ -20,6 +20,8 @@ model Upload {
   // The moment the file's data is from. Usually its export time; set to an earlier day when an old file
   // is uploaded late, so its threads count for the day the file belongs to.
   dataDate         DateTime      @default(now())
+  // Set when the file was picked up from Slack, so the same Slack file is never fetched twice.
+  slackFileId      String?       @unique
   windowHours      Int?
   status           String        @default("processing") // processing | done | failed
   threadsTotal     Int           @default(0)
