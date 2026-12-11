@@ -44,11 +44,13 @@ In your DigitalOcean Postgres cluster:
 
 1. **Users & Databases** → add a database named `bhw_intelligence`.
 2. **Connection Pools** → create a pool: name `bhw_intelligence_pool`, database `bhw_intelligence`, mode **Transaction**, size 10.
-3. **Settings → Trusted sources**: Vercel connects from changing IP addresses, so a trusted-sources list blocks it. Either remove the restriction (the database still needs the password and an encrypted connection), or buy Vercel's static IPs and add those. Note this setting covers every database in the cluster.
+3. **Network Access** (trusted sources): Vercel connects from changing IP addresses, so a list of trusted sources blocks it. DigitalOcean doesn't accept an "allow every IP" rule (0.0.0.0/0), so the choices are:
+   - remove every entry, so any IP can connect (the database still needs the password and an encrypted connection). This covers every database in the cluster; or
+   - Vercel Pro with **Static IPs** (with "route build traffic" on, since the build updates the database), and add those IPs here.
 
 ### 2. Vercel
 
-1. Import this GitHub repository in Vercel.
+1. Import this GitHub repository in Vercel. `vercel.json` runs the app in Mumbai (`bom1`), near the Bangalore database.
 2. Add these environment variables (Settings → Environment Variables):
 
 | Name | Value |
@@ -61,10 +63,11 @@ In your DigitalOcean Postgres cluster:
 | `OPENAI_API_KEY` | Your OpenAI API key |
 | `OPENAI_MODEL` | Optional, default `gpt-6-luna` |
 | `AI_DAILY_LIMIT` | Optional, default `200` |
+| `DATABASE_CA_CERT` | Recommended: DigitalOcean's CA certificate, so the app also checks the database's certificate |
 
-3. Deploy. The build creates the database tables by itself (`prisma migrate deploy`).
+3. Deploy. On Vercel the `vercel-build` script runs, which applies database changes (`prisma migrate deploy`) before building.
 
-Optional: `DATABASE_CA_CERT` (DigitalOcean's CA certificate, as one line with `\n` for line breaks) makes the app also check the database's certificate.
+Elsewhere (for example DigitalOcean App Platform, which can't reach the database while building): build with `npm run build`, run with `npm run start:server`, which applies database changes when the app starts.
 
 ### 3. Running it on your computer (optional)
 
