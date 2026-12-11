@@ -92,7 +92,7 @@ export default async function UnmatchedPage({ searchParams }: PageProps<"/unmatc
   const matched = rows.filter((r) => r.good > 0);
 
   return (
-    <div className="mx-auto max-w-[1000px] space-y-6">
+    <div className="mx-auto max-w-[1200px] space-y-6">
       <PageHeader
         title="Unmatched services"
         description="Services that found no High or Medium thread, and why. Nothing is pushed where it doesn't fit: these simply had no real opportunity in the period."

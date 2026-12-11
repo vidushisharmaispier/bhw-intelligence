@@ -70,17 +70,17 @@ export default async function RepliesPage({ searchParams }: PageProps<"/replies"
   };
 
   return (
-    <div className="mx-auto max-w-[1080px] space-y-6">
+    <div className="mx-auto max-w-[1360px] space-y-6">
       <PageHeader
         title="Reply manager"
         description="Threads you've worked on: what you replied to, with which account, your notes and follow-up dates. Change any of these on the thread's page."
       />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard color="amber" label="Ready to reply" value={formatNumber(tabCount.ready)} hint="Marked as ready" />
-        <StatCard color="sky" label="Saved for later" value={formatNumber(tabCount.saved)} hint="Come back to these" />
-        <StatCard color="emerald" label="Replied" value={formatNumber(tabCount.replied)} hint="Posted on BHW" />
-        <StatCard color="rose" label="Follow-ups due" value={formatNumber(tabCount.followup)} hint="Today or earlier" />
+        <StatCard label="Ready to reply" value={formatNumber(tabCount.ready)} hint="Marked as ready" />
+        <StatCard label="Saved for later" value={formatNumber(tabCount.saved)} hint="Come back to these" />
+        <StatCard label="Replied" value={formatNumber(tabCount.replied)} hint="Posted on BHW" />
+        <StatCard label="Follow-ups due" value={formatNumber(tabCount.followup)} hint="Today or earlier" />
       </div>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -92,10 +92,10 @@ export default async function RepliesPage({ searchParams }: PageProps<"/replies"
               aria-current={tab === key ? "page" : undefined}
               className={cn(
                 "rounded-full px-3.5 py-1.5 text-[13px] font-medium",
-                tab === key ? "bg-[linear-gradient(90deg,#10b981,#0d9488)] text-white" : "bg-surface text-muted shadow-panel ring-1 ring-line hover:text-ink",
+                tab === key ? "bg-accent text-accent-ink" : "bg-surface text-muted ring-1 ring-line hover:text-ink",
               )}
             >
-              {t.label} <span className={tab === key ? "text-white/80" : "text-faint"}>{formatNumber(tabCount[key] ?? 0)}</span>
+              {t.label} <span className={tab === key ? "opacity-70" : "text-faint"}>{formatNumber(tabCount[key] ?? 0)}</span>
             </Link>
           ))}
         </nav>

@@ -1,49 +1,64 @@
 @import "tailwindcss";
 
-/* Light is the default; dark mode is the .dark class on <html>, set by the theme switch. */
+/* Dark is the default look; light mode is used when you pick it (the .dark class on <html> is
+   added before the page paints unless you chose light). */
 @custom-variant dark (&:where(.dark, .dark *));
+/* The sidebar shrunk to icons (the .rail class on <html>). */
+@custom-variant rail (&:where(.rail, .rail *));
 
 :root {
+  /* Light: warm paper, black ink, one orange accent. */
   color-scheme: light;
-  --bg: #eef3f2;
+  --bg: #f2f0eb;
   --surface: #ffffff;
-  --raised: #f5f8f7;
-  --line: #e0e8e5;
-  --line-strong: #cdd8d4;
-  --ink: #0f1f1c;
-  --muted: #4f625d;
-  --faint: #84948f;
-  --accent: #0d9488;
+  --raised: #f7f5f1;
+  --line: #e9e5de;
+  --line-strong: #d9d3c9;
+  --ink: #161616;
+  --muted: #5e5a54;
+  --faint: #99938a;
+  --primary: #161616;
+  --primary-ink: #ffffff;
+  --accent: #e8631c;
   --accent-ink: #ffffff;
-  --accent-soft: #ddf3ef;
-  --fresh: #059669;
-  --fresh-soft: #dbf4e9;
-  --warn: #b45309;
-  --warn-soft: #fdf0d9;
-  --danger: #be123c;
-  --danger-soft: #fde7ec;
-  --shadow: 0 1px 2px rgb(15 31 28 / 0.04), 0 4px 16px -8px rgb(15 31 28 / 0.08);
+  --accent-soft: #fdebdf;
+  --fresh: #15803d;
+  --fresh-soft: #e3f4e8;
+  --warn: #a16207;
+  --warn-soft: #fbf0d6;
+  --danger: #dc2626;
+  --danger-soft: #fde8e8;
+  --violet: #6d28d9;
+  --violet-soft: #ede7fd;
+  --sidebar: #ffffff;
+  --shadow: 0 1px 2px rgb(22 22 22 / 0.04), 0 8px 24px -16px rgb(22 22 22 / 0.12);
 }
 
 .dark {
+  /* Dark: graphite greys, white ink, the same orange accent. */
   color-scheme: dark;
-  --bg: #081113;
-  --surface: #0f1b1e;
-  --raised: #142427;
-  --line: #1c2e32;
-  --line-strong: #284047;
-  --ink: #e5efed;
-  --muted: #93a8a3;
-  --faint: #627877;
-  --accent: #2dd4bf;
-  --accent-ink: #052421;
-  --accent-soft: rgb(45 212 191 / 0.13);
-  --fresh: #34d399;
-  --fresh-soft: rgb(52 211 153 / 0.13);
-  --warn: #fbbf24;
-  --warn-soft: rgb(251 191 36 / 0.12);
-  --danger: #fb7185;
-  --danger-soft: rgb(251 113 133 / 0.12);
+  --bg: #0b0b0b;
+  --surface: #141414;
+  --raised: #1c1c1c;
+  --line: #242424;
+  --line-strong: #323232;
+  --ink: #f1f1f1;
+  --muted: #a3a3a3;
+  --faint: #6f6f6f;
+  --primary: #f1f1f1;
+  --primary-ink: #0b0b0b;
+  --accent: #f97316;
+  --accent-ink: #160a02;
+  --accent-soft: rgb(249 115 22 / 0.14);
+  --fresh: #4ade80;
+  --fresh-soft: rgb(74 222 128 / 0.12);
+  --warn: #facc15;
+  --warn-soft: rgb(250 204 21 / 0.12);
+  --danger: #f87171;
+  --danger-soft: rgb(248 113 113 / 0.13);
+  --violet: #a78bfa;
+  --violet-soft: rgb(167 139 250 / 0.14);
+  --sidebar: #0b0b0b;
   --shadow: none;
 }
 
@@ -56,6 +71,8 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
@@ -65,7 +82,10 @@
   --color-warn-soft: var(--warn-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-sidebar: var(--sidebar);
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --shadow-panel: var(--shadow);
 }
 
@@ -81,10 +101,25 @@ body {
   line-height: 1.5;
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 4px;
+/* In the base layer so fields and buttons can use their own focus style. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* The dark card at the top of the main pages, in both themes: graphite with a soft light. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  background:
+    radial-gradient(70% 120% at 85% 0%, rgb(255 255 255 / 0.10), transparent 60%),
+    radial-gradient(50% 80% at 100% 100%, rgb(249 115 22 / 0.16), transparent 65%),
+    linear-gradient(180deg, #1b1b1b, #121212);
 }
 
 mark {
@@ -120,9 +155,9 @@ mark {
   35%, 100% { opacity: 0.5; }
 }
 @keyframes login-step-dot {
-  0% { background-color: rgb(255 255 255 / 0.08); color: #fff; box-shadow: 0 0 0 0 rgb(52 211 153 / 0); }
-  4%, 30% { background-color: #34d399; color: #053b33; box-shadow: 0 0 0 8px rgb(52 211 153 / 0.18); }
-  35%, 100% { background-color: rgb(255 255 255 / 0.08); color: #fff; box-shadow: 0 0 0 0 rgb(52 211 153 / 0); }
+  0% { background-color: rgb(255 255 255 / 0.08); color: #fff; box-shadow: 0 0 0 0 rgb(249 115 22 / 0); }
+  4%, 30% { background-color: #f97316; color: #160a02; box-shadow: 0 0 0 8px rgb(249 115 22 / 0.2); }
+  35%, 100% { background-color: rgb(255 255 255 / 0.08); color: #fff; box-shadow: 0 0 0 0 rgb(249 115 22 / 0); }
 }
 @keyframes login-step-icon {
   0%, 4% { transform: translateY(0) scale(1); }

@@ -98,7 +98,7 @@ export default async function TopicsPage({ searchParams }: PageProps<"/topics">)
   const totalShown = shown.reduce((n, g) => n + g.threads, 0);
 
   return (
-    <div className="mx-auto max-w-[1000px] space-y-6">
+    <div className="mx-auto max-w-[1360px] space-y-6">
       <PageHeader
         title="Category & topics"
         description="Every saved thread, sorted into a topic by the keywords in its title, first post and BHW sub-forum. Open a topic to see its latest threads, and change the topics and keywords on the Settings page."

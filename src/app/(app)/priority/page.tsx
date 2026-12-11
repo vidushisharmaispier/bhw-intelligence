@@ -13,26 +13,13 @@ import { topicGroups } from "@/modules/matching/queries";
 import { aiConfigured, aiUsageToday } from "@/modules/ai/client";
 import { countWaiting } from "@/modules/ai/rank";
 import { quickStatus } from "@/modules/workflow/actions";
+import { LISTED_PRIORITIES, PRIORITY_ORDER, RANGES, isFiltered, priorityQuery, priorityWhere, readPriorityFilter } from "@/modules/workflow/priority-filter";
 import { cn, formatDate, formatNumber, timeAgo } from "@/lib/utils";
 import { RankRunner } from "./rank-runner";
 import { PriorityFilters } from "./priority-filters";
 
 export const metadata: Metadata = { title: "Priority threads" };
 export const maxDuration = 60;
-
-const RANGES: Record<string, { label: string; days: number }> = {
-  "1": { label: "Last 24 hours", days: 1 },
-  "7": { label: "Last 7 days", days: 7 },
-  "30": { label: "Last 30 days", days: 30 },
-};
-
-function one(v: string | string[] | undefined) {
-  return (Array.isArray(v) ? v[0] : v)?.trim() || "";
-}
-
-function daysAgo(days: number) {
-  return new Date(Date.now() - days * 86_400_000);
-}
 
 const cardSelect = {
   id: true, title: true, url: true, author: true, bhwReplyCount: true, lastActivityAt: true, status: true, repliedWith: true, forumSection: true,
@@ -50,37 +37,23 @@ type CardThread = Prisma.ThreadGetPayload<{ select: typeof cardSelect }>;
 
 export default async function PriorityPage({ searchParams }: PageProps<"/priority">) {
   await sortPendingThreads();
-  const sp = await searchParams;
-  const account = one(sp.account);
-  const category = one(sp.category);
-  const range = one(sp.range) in RANGES ? one(sp.range) : "";
-  const show = one(sp.show) === "all" ? "all" : "open";
+  const filter = readPriorityFilter(await searchParams);
+  const list = (priority: string) =>
+    db.thread.findMany({ where: priorityWhere(filter, [priority]), orderBy: PRIORITY_ORDER, select: cardSelect, take: 100 });
 
-  const where: Prisma.ThreadWhereInput = {
-    ...(show === "open" ? { status: { notIn: ["replied", "dismissed"] } } : {}),
-    ...(category ? { topic: { category } } : {}),
-    ...(range ? { lastActivityAt: { gte: daysAgo(RANGES[range].days) } } : {}),
-  };
-  const analysisWhere = (priority: string): Prisma.ThreadWhereInput => ({
-    ...where,
-    analysis: { priority, ...(account === "none" ? { accountId: null } : account ? { accountId: account } : {}) },
-  });
-  const order: Prisma.ThreadOrderByWithRelationInput[] = [{ lastActivityAt: { sort: "desc", nulls: "last" } }];
-
-  const [high, medium, low, waiting, usage, accounts, groups] = await Promise.all([
-    db.thread.findMany({ where: analysisWhere("high"), orderBy: order, select: cardSelect, take: 100 }),
-    db.thread.findMany({ where: analysisWhere("medium"), orderBy: order, select: cardSelect, take: 100 }),
-    db.thread.findMany({ where: analysisWhere("low"), orderBy: order, select: cardSelect, take: 100 }),
+  const [high, medium, low, total, waiting, usage, accounts, groups] = await Promise.all([
+    list("high"),
+    list("medium"),
+    list("low"),
+    db.thread.count({ where: priorityWhere(filter, LISTED_PRIORITIES) }),
     countWaiting(),
     aiUsageToday(),
     db.account.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true } }),
     topicGroups(),
   ]);
 
-  const filtered = Boolean(account || category || range || show === "all");
-
   return (
-    <div className="mx-auto max-w-[1080px] space-y-6">
+    <div className="mx-auto max-w-[1360px] space-y-6">
       <PageHeader
         title="Priority threads"
         description="Where you should reply. The AI reads the threads that fit your services or ask to hire someone, marks them High, Medium or Low, and picks the account. It never posts anything."
@@ -89,11 +62,13 @@ export default async function PriorityPage({ searchParams }: PageProps<"/priorit
       <RankRunner waiting={waiting} left={usage.left} limit={usage.limit} configured={aiConfigured()} />
 
       <PriorityFilters
-        account={account}
-        category={category}
-        range={range}
-        show={show}
-        filtered={filtered}
+        account={filter.account}
+        category={filter.category}
+        range={filter.range}
+        show={filter.show}
+        filtered={isFiltered(filter)}
+        exportHref={`/api/priority/export${priorityQuery(filter) ? `?${priorityQuery(filter)}` : ""}`}
+        exportCount={total}
         accounts={accounts.map((a) => ({ value: a.id, label: a.name }))}
         categories={groups.map((g) => g.category)}
         ranges={Object.entries(RANGES).map(([value, r]) => ({ value, label: r.label }))}
@@ -137,7 +112,7 @@ function Section({ title, hint, items, tone }: { title: string; hint: string; it
     <section className="space-y-3">
       <div className="flex items-baseline gap-3">
         <h2 className="flex items-center gap-2 text-[19px] font-bold tracking-[-0.01em]">
-          <Flame className={cn("size-5", tone === "danger" ? "text-danger" : "text-warn")} />
+          <Flame className={cn("size-5", tone === "danger" ? "text-accent" : "text-faint")} />
           {title}
         </h2>
         <span className="text-[13px] text-muted">
@@ -163,7 +138,13 @@ function PriorityCard({ t }: { t: CardThread }) {
   const quote = evidence.find((e) => e.quote)?.quote;
   const done = t.status === "replied" || t.status === "dismissed";
   return (
-    <Card className={cn("px-5 py-4 sm:px-6", done && "opacity-70")}>
+    <Card
+      className={cn(
+        "border-l-[3px] px-5 py-4 sm:px-6",
+        a.priority === "high" ? "border-l-accent" : a.priority === "medium" ? "border-l-faint" : "border-l-line-strong",
+        done && "opacity-70",
+      )}
+    >
       <div className="flex flex-col gap-4 md:flex-row">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">

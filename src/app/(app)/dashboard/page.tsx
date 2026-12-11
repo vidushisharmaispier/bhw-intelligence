@@ -3,7 +3,6 @@ import { BarChart3, BellRing, CalendarDays, Flame, FolderTree, Handshake, Info, 
 import { db } from "@/lib/db";
 import { Panel, StatCard } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
-import { BubblePattern } from "@/components/brand";
 import { BarList, ColumnChart, SegmentedBar, type Datum } from "@/components/charts";
 import { sortPendingThreads } from "@/modules/matching/match";
 import { countWaiting } from "@/modules/ai/rank";
@@ -123,24 +122,23 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const started = newThreads[0]?.n ?? 0;
 
   return (
-    <div className="mx-auto max-w-[1180px] space-y-6">
+    <div className="mx-auto max-w-[1360px] space-y-6">
       {/* What happened in the period */}
-      <section className="relative overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#064e3b_0%,#0f766e_48%,#0e7490_100%)] px-6 py-8 text-white shadow-[0_20px_50px_-24px_rgb(6_78_59/0.8)] sm:px-10 sm:py-10">
-        <BubblePattern className="pointer-events-none absolute -top-6 right-0 hidden w-[420px] text-white/10 lg:block" />
+      <section className="hero rounded-[24px] px-6 py-8 text-white sm:px-10 sm:py-10">
         <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-[15px] text-emerald-50/85">{p.title} on BHW</p>
+            <p className="text-[15px] text-white/70">{p.title} on BHW</p>
             <div className="mt-3 flex flex-wrap gap-x-12 gap-y-4">
               <div>
                 <p className="text-[52px] leading-none font-bold tracking-[-0.03em]">{formatNumber(started)}</p>
-                <p className="mt-2 text-[15px] text-emerald-50/90">new {started === 1 ? "thread" : "threads"} started</p>
+                <p className="mt-2 text-[15px] text-white/80">new {started === 1 ? "thread" : "threads"} started</p>
               </div>
               <div>
-                <p className="text-[52px] leading-none font-bold tracking-[-0.03em] text-emerald-200">{formatNumber(newReplies)}</p>
-                <p className="mt-2 text-[15px] text-emerald-50/90">new {newReplies === 1 ? "reply" : "replies"} posted</p>
+                <p className="text-[52px] leading-none font-bold tracking-[-0.03em] text-[#fdba74]">{formatNumber(newReplies)}</p>
+                <p className="mt-2 text-[15px] text-white/80">new {newReplies === 1 ? "reply" : "replies"} posted</p>
               </div>
             </div>
-            <p className="mt-5 text-[14px] text-emerald-50/75">
+            <p className="mt-5 text-[14px] text-white/60">
               {formatNumber(totalThreads)} threads and {formatNumber(totalPosts)} posts saved from all your uploads so far.
             </p>
           </div>
@@ -156,11 +154,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
       {/* Where to act */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard color="rose" icon={Flame} label="High priority" value={formatNumber(high)} hint="They want to buy something you sell" href="/priority" />
-        <StatCard color="amber" icon={MessageCircle} label="Medium priority" value={formatNumber(medium)} hint="On your topics, worth a helpful reply" href="/priority" />
-        <StatCard color="emerald" icon={Handshake} label="Potential clients" value={formatNumber(potential)} hint="High or Medium, and they want to hire or buy" href="/priority" />
+        <StatCard featured icon={Flame} label="High priority" value={formatNumber(high)} hint="They want to buy something you sell" href="/priority" />
+        <StatCard icon={MessageCircle} label="Medium priority" value={formatNumber(medium)} hint="On your topics, worth a helpful reply" href="/priority" />
+        <StatCard icon={Handshake} label="Potential clients" value={formatNumber(potential)} hint="High or Medium, and they want to hire or buy" href="/priority" />
         <StatCard
-          color="sky"
           icon={BellRing}
           label="Need your attention"
           value={formatNumber(attention)}
@@ -171,10 +168,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel icon={CalendarDays} color="emerald" title={`New threads ${per}`} description="When each thread was started on BHW">
-          <ColumnChart data={series(threadsPerBucket)} unit="threads" tone="emerald" labelHeader={hourly ? "Hour" : "Day"} />
+          <ColumnChart data={series(threadsPerBucket)} unit="threads" tone="ink" labelHeader={hourly ? "Hour" : "Day"} />
         </Panel>
         <Panel icon={MessageSquare} color="sky" title={`New replies ${per}`} description="Replies posted on BHW in the threads you've saved">
-          <ColumnChart data={series(repliesPerBucket)} unit="replies" tone="sky" labelHeader={hourly ? "Hour" : "Day"} />
+          <ColumnChart data={series(repliesPerBucket)} unit="replies" tone="ink" labelHeader={hourly ? "Hour" : "Day"} />
         </Panel>
       </div>
 
@@ -183,10 +180,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           unit="threads"
           empty="No ranked threads in this period yet. Rank them on the Priority page."
           parts={[
-            { label: "High", value: count("high"), href: "/threads?priority=high", note: "They want to buy something you sell", className: "bg-[#4c0519] text-white dark:bg-[#fb7185] dark:text-[#1c1917]" },
-            { label: "Medium", value: count("medium"), href: "/threads?priority=medium", note: "On your topics, worth a helpful reply", className: "bg-[#881337] text-white dark:bg-[#f43f5e] dark:text-[#1c1917]" },
-            { label: "Low", value: count("low"), href: "/threads?priority=low", note: "Loosely related, or mostly sellers", className: "bg-[#be123c] text-white dark:bg-[#c81640] dark:text-white" },
-            { label: "Not relevant", value: count("none"), href: "/threads?priority=none", note: "Nothing to do with your services", className: "bg-[#e11d48] text-white dark:bg-[#9f1239] dark:text-white" },
+            { label: "High", value: count("high"), href: "/threads?priority=high", note: "They want to buy something you sell", className: "bg-[#7c2d12] text-white dark:bg-[#fdba74] dark:text-[#1c1917]" },
+            { label: "Medium", value: count("medium"), href: "/threads?priority=medium", note: "On your topics, worth a helpful reply", className: "bg-[#c2410c] text-white dark:bg-[#fb923c] dark:text-[#1c1917]" },
+            { label: "Low", value: count("low"), href: "/threads?priority=low", note: "Loosely related, or mostly sellers", className: "bg-[#ea580c] text-[#1c1917] dark:bg-[#ea580c] dark:text-[#1c1917]" },
+            { label: "Not relevant", value: count("none"), href: "/threads?priority=none", note: "Nothing to do with your services", className: "bg-[#fb923c] text-[#1c1917] dark:bg-[#c2410c] dark:text-white" },
           ]}
         />
       </Panel>
@@ -194,7 +191,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel icon={FolderTree} color="teal" title="Threads by category" description={`Threads with activity ${p.inText}`}>
           <BarList
-            tone="teal"
+            tone="ink"
             labelHeader="Category"
             unit="threads"
             data={byCategory.map((r) => ({
@@ -205,11 +202,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           />
         </Panel>
         <Panel icon={BarChart3} color="amber" title="Top 10 topics" description={`Threads with activity ${p.inText}`}>
-          <BarList tone="amber" labelHeader="Topic" unit="threads" data={byTopic.map((r) => ({ label: r.name, value: r.n, href: `/threads?topic=${r.id}` }))} />
+          <BarList tone="ink" labelHeader="Topic" unit="threads" data={byTopic.map((r) => ({ label: r.name, value: r.n, href: `/threads?topic=${r.id}` }))} />
         </Panel>
         <Panel icon={Users} color="sky" title="Your replies by account" description={`Threads you marked replied ${p.inText}`}>
           <BarList
-            tone="sky"
+            tone="accent"
             labelHeader="Account"
             unit="threads"
             empty="No threads marked replied in this period. Use Mark replied on the Priority page."
@@ -217,7 +214,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           />
         </Panel>
         <Panel icon={Sparkles} color="emerald" title={`Potential clients ${per}`} description="High or Medium threads where the starter wants to hire or buy, by when they started">
-          <ColumnChart data={series(clientsPerBucket)} unit="potential clients" tone="emerald" labelHeader={hourly ? "Hour" : "Day"} />
+          <ColumnChart data={series(clientsPerBucket)} unit="potential clients" tone="accent" labelHeader={hourly ? "Hour" : "Day"} />
         </Panel>
       </div>
 

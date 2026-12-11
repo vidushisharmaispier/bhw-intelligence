@@ -11,14 +11,10 @@ import { cn, formatNumber } from "@/lib/utils";
 
 export type Datum = { label: string; value: number; href?: string; hint?: string; icon?: ReactNode };
 
-/** Strong, solid bar colours for light and dark mode (no pale tints). */
+/** Bar colours: ink (the quiet default) and the orange accent, for light and dark mode. */
 export const TONES = {
-  emerald: { solid: "bg-[#059669] dark:bg-[#10b981]" },
-  teal: { solid: "bg-[#0d9488] dark:bg-[#0d9488]" },
-  sky: { solid: "bg-[#0284c7] dark:bg-[#0ea5e9]" },
-  amber: { solid: "bg-[#d97706] dark:bg-[#d97706]" },
-  rose: { solid: "bg-[#e11d48] dark:bg-[#f43f5e]" },
-  violet: { solid: "bg-[#7c3aed] dark:bg-[#8b5cf6]" },
+  ink: { solid: "bg-[#262626] dark:bg-[#9a9a9a]" },
+  accent: { solid: "bg-[#e8631c] dark:bg-[#ea6a17]" },
 } as const;
 export type Tone = keyof typeof TONES;
 
@@ -54,7 +50,7 @@ function TableView({ data, unit, labelHeader }: { data: Datum[]; unit: string; l
 
 /** Ranked horizontal bars: compare a handful of named parts. */
 export function BarList({
-  data, unit, tone = "teal", labelHeader = "Name", empty = "Nothing in this period.",
+  data, unit, tone = "ink", labelHeader = "Name", empty = "Nothing in this period.",
 }: {
   data: Datum[]; unit: string; tone?: Tone; labelHeader?: string; empty?: string;
 }) {
@@ -99,7 +95,7 @@ export function BarList({
 }
 
 /** Columns over time: one column per day (or per hour for short periods). */
-export function ColumnChart({ data, unit, tone = "emerald", labelHeader = "Day" }: { data: Datum[]; unit: string; tone?: Tone; labelHeader?: string }) {
+export function ColumnChart({ data, unit, tone = "ink", labelHeader = "Day" }: { data: Datum[]; unit: string; tone?: Tone; labelHeader?: string }) {
   if (data.length === 0 || data.every((d) => d.value === 0)) return <p className="py-8 text-center text-[13px] text-muted">Nothing in this period.</p>;
   const top = niceMax(Math.max(...data.map((d) => d.value)));
   const maxIndex = data.reduce((best, d, i) => (d.value > data[best].value ? i : best), 0);

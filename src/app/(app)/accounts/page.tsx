@@ -36,7 +36,7 @@ export default async function AccountsPage() {
   const accountCount = new Map(perAccount.map((r) => [r.accountId, r.n]));
 
   return (
-    <div className="mx-auto max-w-[1000px] space-y-6">
+    <div className="mx-auto max-w-[1200px] space-y-6">
       <PageHeader
         title="Account strategy"
         description="Your BHW accounts and what each one sells. A thread fits a service when the service's keywords are in the thread's title or first post. When two accounts fit a thread equally well, the one higher on this page is suggested first."

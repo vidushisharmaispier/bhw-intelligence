@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ExternalLink, AlertTriangle, ChevronLeft, Info, CalendarDays, Users, Flame, PenLine, ClipboardCheck, History, Quote, Sparkles } from "lucide-react";
 import { db } from "@/lib/db";
 import { Panel } from "@/components/ui/card";
-import { BubblePattern } from "@/components/brand";
 import { StatusBadge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, PriorityBadge, STATUS } from "@/components/ui/badge";
@@ -88,23 +87,22 @@ export default async function ThreadPage({ params }: PageProps<"/threads/[id]">)
   const missing = thread.bhwReplyCount - repliesHeld;
 
   return (
-    <div className="mx-auto max-w-[1180px]">
-      <section className="relative overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#064e3b_0%,#0f766e_48%,#0e7490_100%)] px-6 py-7 text-white sm:px-8">
-        <BubblePattern className="pointer-events-none absolute -top-4 right-4 hidden w-72 text-white/10 md:block" />
+    <div className="mx-auto max-w-[1360px]">
+      <section className="hero rounded-[24px] px-6 py-7 text-white sm:px-8">
         <div className="relative">
-          <Link href="/threads" className="inline-flex items-center gap-1 text-[13px] text-emerald-50/80 hover:text-white">
+          <Link href="/threads" className="inline-flex items-center gap-1 text-[13px] text-white/70 hover:text-white">
             <ChevronLeft className="size-4" /> Threads
           </Link>
           <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
-              <p className="text-[13.5px] text-emerald-50/80">{thread.forumCategory} / {thread.forumSection}</p>
+              <p className="text-[13.5px] text-white/70">{thread.forumCategory} / {thread.forumSection}</p>
               <h1 className="mt-1.5 max-w-[60ch] text-[26px] leading-tight font-bold tracking-[-0.02em]">{thread.title}</h1>
             </div>
             <a
               href={thread.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 shrink-0 items-center gap-2 self-start rounded-xl bg-white px-5 text-[15px] font-semibold text-emerald-900 hover:bg-emerald-50 sm:self-auto"
+              className="inline-flex h-11 shrink-0 items-center gap-2 self-start rounded-full bg-white px-5 text-[15px] font-semibold text-[#161616] hover:bg-white/90 sm:self-auto"
             >
               Open on BHW <ExternalLink className="size-4" />
             </a>

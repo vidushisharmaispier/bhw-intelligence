@@ -14,7 +14,7 @@ export function DashboardFilters({
   return (
     <form ref={form} action="/dashboard" className="flex flex-wrap items-end gap-2 text-white">
       <label className="space-y-1">
-        <span className="block text-[13px] font-medium text-emerald-50/90">Period</span>
+        <span className="block text-[13px] font-medium text-white/80">Period</span>
         <Select
           name="range"
           value={choice}
@@ -31,14 +31,14 @@ export function DashboardFilters({
       {choice === "custom" ? (
         <>
           <label className="space-y-1">
-            <span className="block text-[13px] font-medium text-emerald-50/90">From</span>
+            <span className="block text-[13px] font-medium text-white/80">From</span>
             <Input type="date" name="from" defaultValue={from} max={today} required className="w-44" />
           </label>
           <label className="space-y-1">
-            <span className="block text-[13px] font-medium text-emerald-50/90">To</span>
+            <span className="block text-[13px] font-medium text-white/80">To</span>
             <Input type="date" name="to" defaultValue={to} max={today} required className="w-44" />
           </label>
-          <button type="submit" className="h-10 rounded-lg bg-white px-4 text-sm font-semibold text-emerald-900 hover:bg-emerald-50">Show</button>
+          <button type="submit" className="h-10 rounded-full bg-white px-5 text-sm font-semibold text-[#161616] hover:bg-white/90">Show</button>
         </>
       ) : null}
     </form>

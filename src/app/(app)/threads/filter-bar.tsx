@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Search, Sparkles } from "lucide-react";
 import { Input, Select } from "@/components/ui/input";
@@ -18,6 +18,8 @@ export function FilterBar({
   sections: Option[]; priorities: Option[]; statuses: Option[]; sorts: Option[]; hasFilters: boolean;
 }) {
   const form = useRef<HTMLFormElement>(null);
+  // Sub-forum and status are tucked away until needed, so the bar stays simple.
+  const [more, setMore] = useState(Boolean(section || status));
   const submit = () => form.current?.requestSubmit();
 
   return (
@@ -28,8 +30,8 @@ export function FilterBar({
         </div>
         <label
           className={cn(
-            "flex h-9 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-[13px] font-medium whitespace-nowrap select-none",
-            fresh ? "border-fresh/40 bg-fresh-soft text-fresh" : "border-line-strong bg-surface text-muted shadow-panel hover:text-ink",
+            "flex h-10 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-[13px] font-medium whitespace-nowrap select-none",
+            fresh ? "border-accent/40 bg-accent-soft text-accent" : "border-line-strong bg-surface text-muted hover:text-ink",
           )}
           title="Show only threads that got new replies in the last upload"
         >
@@ -41,8 +43,8 @@ export function FilterBar({
         {hasFilters ? <Link href="/threads" className={buttonClass("ghost")}>Clear</Link> : null}
       </div>
       {service ? <input type="hidden" name="service" value={service} /> : null}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-        <Select name="topic" defaultValue={topic} onChange={submit} aria-label="Topic">
+      <div className="flex flex-wrap items-center gap-2">
+        <Select name="topic" defaultValue={topic} onChange={submit} aria-label="Topic" className="w-auto min-w-44 flex-1 sm:flex-none">
           <option value="">All topics</option>
           {topicGroups.map((g) => (
             <optgroup key={g.category} label={g.category}>
@@ -52,24 +54,32 @@ export function FilterBar({
           ))}
           <option value="none">Not sorted ({unsorted})</option>
         </Select>
-        <Select name="account" defaultValue={account} onChange={submit} aria-label="Account that fits">
+        <Select name="account" defaultValue={account} onChange={submit} aria-label="Account that fits" className="w-auto min-w-40 flex-1 sm:flex-none">
           <option value="">Any account</option>
           {accounts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           <option value="none">No account fits</option>
         </Select>
-        <Select name="section" defaultValue={section} onChange={submit} aria-label="Sub-forum">
-          <option value="">All sub-forums</option>
-          {sections.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </Select>
-        <Select name="priority" defaultValue={priority} onChange={submit} aria-label="Priority">
+        <Select name="priority" defaultValue={priority} onChange={submit} aria-label="Priority" className="w-auto min-w-40 flex-1 sm:flex-none">
           <option value="">Any priority</option>
           {priorities.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select>
-        <Select name="status" defaultValue={status} onChange={submit} aria-label="Status">
-          <option value="">Any status</option>
-          {statuses.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </Select>
-        <Select name="sort" defaultValue={sort} onChange={submit} aria-label="Sort">
+        {more ? (
+          <>
+            <Select name="section" defaultValue={section} onChange={submit} aria-label="Sub-forum" className="w-auto min-w-44 flex-1 sm:flex-none">
+              <option value="">All sub-forums</option>
+              {sections.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </Select>
+            <Select name="status" defaultValue={status} onChange={submit} aria-label="Status" className="w-auto min-w-36 flex-1 sm:flex-none">
+              <option value="">Any status</option>
+              {statuses.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </Select>
+          </>
+        ) : (
+          <button type="button" onClick={() => setMore(true)} className="h-10 rounded-full px-3 text-[13px] font-medium text-muted hover:text-ink">
+            More filters
+          </button>
+        )}
+        <Select name="sort" defaultValue={sort} onChange={submit} aria-label="Sort" className="ml-auto w-auto min-w-40">
           {sorts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select>
       </div>

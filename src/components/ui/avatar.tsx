@@ -21,7 +21,7 @@ export function Avatar({ name, size = 32, className }: { name: string; size?: nu
       style={{ "--h": hue(name), width: size, height: size, fontSize: Math.round(size * 0.38) } as CSSProperties}
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-full font-semibold select-none",
-        "bg-[hsl(var(--h)_65%_92%)] text-[hsl(var(--h)_45%_32%)] dark:bg-[hsl(var(--h)_30%_22%)] dark:text-[hsl(var(--h)_70%_80%)]",
+        "bg-[hsl(var(--h)_30%_90%)] text-[hsl(var(--h)_25%_28%)] dark:bg-[hsl(var(--h)_10%_22%)] dark:text-[hsl(var(--h)_20%_82%)]",
         className,
       )}
     >

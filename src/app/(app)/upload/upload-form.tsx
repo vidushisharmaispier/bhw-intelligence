@@ -202,7 +202,7 @@ export function UploadForm() {
             dragging ? "border-accent bg-accent-soft" : "border-line-strong bg-surface hover:border-accent/60",
           )}
         >
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#34d399,#0d9488)] text-white shadow-[0_10px_24px_-10px_rgb(13_148_136/0.9)]">
+          <span className="flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-ink">
             <UploadCloud className="size-7" />
           </span>
           <p className="mt-5 text-[17px] font-semibold">Drop the BHW export here</p>
@@ -263,7 +263,7 @@ export function UploadForm() {
                 <div key={name} className="grid grid-cols-[minmax(0,180px)_1fr_40px] items-center gap-3 text-[13px]">
                   <span className="truncate text-muted">{name}</span>
                   <span className="h-1.5 overflow-hidden rounded-full bg-raised">
-                    <span className="block h-full rounded-full bg-[linear-gradient(90deg,#34d399,#0d9488)]" style={{ width: `${(n / maxCat) * 100}%` }} />
+                    <span className="block h-full rounded-full bg-accent" style={{ width: `${(n / maxCat) * 100}%` }} />
                   </span>
                   <span className="text-right tabular-nums">{formatNumber(n)}</span>
                 </div>
@@ -312,11 +312,10 @@ export function UploadForm() {
           </Card>
           {!summary.duplicate ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <StatCard color="emerald" label="New threads" value={formatNumber(summary.threadsNew)} hint="Saved for the first time" />
-              <StatCard color="amber" label="New replies" value={formatNumber(summary.postsNew)} hint="Added to threads" />
-              <StatCard color="sky" label="Threads updated" value={formatNumber(summary.threadsUpdated)} hint="Already saved, with changes" />
+              <StatCard label="New threads" value={formatNumber(summary.threadsNew)} hint="Saved for the first time" />
+              <StatCard label="New replies" value={formatNumber(summary.postsNew)} hint="Added to threads" />
+              <StatCard label="Threads updated" value={formatNumber(summary.threadsUpdated)} hint="Already saved, with changes" />
               <StatCard
-                color="rose"
                 label="Left out"
                 value={formatNumber(summary.threadsSkipped)}
                 hint={summary.marketplaceLeftOut ? `${summary.marketplaceLeftOut} from the marketplace` : "Listed in the upload report"}

@@ -38,10 +38,10 @@ export default async function UploadReportPage({ params }: PageProps<"/uploads/[
       {upload.error ? <div className="mt-4 rounded-2xl bg-danger-soft px-4 py-3 text-[13px] text-danger">{upload.error}</div> : null}
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard color="emerald" label="New threads" value={formatNumber(upload.threadsNew)} hint={`of ${formatNumber(upload.threadsTotal)} in the file`} />
-        <StatCard color="amber" label="New replies" value={formatNumber(upload.postsNew)} hint={summary.postsInFile ? `of ${formatNumber(summary.postsInFile)} posts in the file` : undefined} />
-        <StatCard color="sky" label="Threads updated" value={formatNumber(upload.threadsUpdated)} hint={`${formatNumber(upload.threadsUnchanged)} unchanged`} />
-        <StatCard color="rose" label="Left out" value={formatNumber(upload.threadsSkipped)} hint={summary.marketplaceLeftOut ? `${summary.marketplaceLeftOut} from the marketplace` : "Bad or duplicate records"} />
+        <StatCard label="New threads" value={formatNumber(upload.threadsNew)} hint={`of ${formatNumber(upload.threadsTotal)} in the file`} />
+        <StatCard label="New replies" value={formatNumber(upload.postsNew)} hint={summary.postsInFile ? `of ${formatNumber(summary.postsInFile)} posts in the file` : undefined} />
+        <StatCard label="Threads updated" value={formatNumber(upload.threadsUpdated)} hint={`${formatNumber(upload.threadsUnchanged)} unchanged`} />
+        <StatCard label="Left out" value={formatNumber(upload.threadsSkipped)} hint={summary.marketplaceLeftOut ? `${summary.marketplaceLeftOut} from the marketplace` : "Bad or duplicate records"} />
       </div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -51,7 +51,7 @@ export default async function UploadReportPage({ params }: PageProps<"/uploads/[
               <Link key={name} href={`/threads?category=${encodeURIComponent(name)}`} className="group grid grid-cols-[minmax(0,170px)_1fr_40px] items-center gap-3 text-[13px]">
                 <span className="truncate text-muted group-hover:text-accent">{name}</span>
                 <span className="h-1.5 overflow-hidden rounded-full bg-raised">
-                  <span className="block h-full rounded-full bg-[linear-gradient(90deg,#34d399,#0d9488)]" style={{ width: `${(n / maxCat) * 100}%` }} />
+                  <span className="block h-full rounded-full bg-accent" style={{ width: `${(n / maxCat) * 100}%` }} />
                 </span>
                 <span className="text-right tabular-nums">{formatNumber(n)}</span>
               </Link>

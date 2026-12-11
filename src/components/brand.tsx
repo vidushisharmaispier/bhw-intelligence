@@ -3,24 +3,27 @@ export function BrandMark({ size = 36 }: { size?: number }) {
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-[10px] bg-[linear-gradient(135deg,#34d399,#0d9488)] shadow-[0_6px_16px_-8px_rgb(16_185_129/0.9)]"
+      className="relative inline-flex shrink-0 items-center justify-center rounded-[10px] bg-[#161616] ring-1 ring-white/10"
       style={{ width: size, height: size }}
     >
       <svg width={size * 0.72} height={size * 0.72} viewBox="6 5 24 24">
         <path d="M9 11.5A3.5 3.5 0 0 1 12.5 8h9A3.5 3.5 0 0 1 25 11.5v5a3.5 3.5 0 0 1-3.5 3.5H16l-4.2 3.1c-.4.3-1 0-1-.5V20A3.5 3.5 0 0 1 9 17V11.5Z" fill="#fff" />
-        <path d="M27.5 14.6V18a5.5 5.5 0 0 1-5.5 5.5h-4.6a3 3 0 0 0 2.6 1.5h3.2l3.6 2.7c.4.3 1 0 1-.5V25a3 3 0 0 0 1.7-2.7v-5a3 3 0 0 0-2-2.7Z" fill="#fff" opacity=".55" />
+        <path d="M27.5 14.6V18a5.5 5.5 0 0 1-5.5 5.5h-4.6a3 3 0 0 0 2.6 1.5h3.2l3.6 2.7c.4.3 1 0 1-.5V25a3 3 0 0 0 1.7-2.7v-5a3 3 0 0 0-2-2.7Z" fill="#f97316" />
       </svg>
     </span>
   );
 }
 
-export function Brand() {
+/** Logo and name. `onDark` for the sign-in page's green panel; otherwise it follows the theme. */
+export function Brand({ onDark = false }: { onDark?: boolean }) {
   return (
     <div className="flex items-center gap-3">
       <BrandMark />
       <div className="leading-tight">
-        <div className="text-[16px] font-semibold tracking-[-0.01em] text-white">BHW Intelligence</div>
-        <div className="text-xs text-emerald-100/55">Daily reply planner</div>
+        <div className={onDark ? "text-[16px] font-semibold tracking-[-0.01em] text-white" : "text-[16px] font-semibold tracking-[-0.01em] text-ink"}>
+          BHW Intelligence
+        </div>
+        <div className={onDark ? "text-xs text-white/55" : "text-xs text-faint"}>Daily reply planner</div>
       </div>
     </div>
   );

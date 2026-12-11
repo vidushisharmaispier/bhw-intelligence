@@ -23,7 +23,7 @@ export default async function UploadHistoryPage() {
   });
 
   return (
-    <div className="mx-auto max-w-[1120px]">
+    <div className="mx-auto max-w-[1360px]">
       <PageHeader
         title="Upload history"
         description="Every file you uploaded, newest first, and what it added."

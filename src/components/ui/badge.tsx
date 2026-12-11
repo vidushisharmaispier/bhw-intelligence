@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 
 const tones = {
   neutral: "bg-raised text-muted ring-line",
-  accent: "bg-accent-soft text-accent ring-accent/20",
-  fresh: "bg-fresh-soft text-fresh ring-fresh/20",
-  warn: "bg-warn-soft text-warn ring-warn/25",
-  danger: "bg-danger-soft text-danger ring-danger/20",
+  accent: "bg-accent-soft text-accent ring-accent/15",
+  fresh: "bg-fresh-soft text-fresh ring-fresh/15",
+  warn: "bg-warn-soft text-warn ring-warn/20",
+  danger: "bg-danger-soft text-danger ring-danger/15",
 } as const;
 
 export type Tone = keyof typeof tones;
@@ -16,7 +16,7 @@ export function Badge({ tone = "neutral", children, className, title }: { tone?:
     <span
       title={title}
       className={cn(
-        "inline-flex h-5 shrink-0 items-center gap-1 rounded px-1.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset",
+        "inline-flex h-[22px] shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset",
         tones[tone],
         className,
       )}
@@ -28,8 +28,8 @@ export function Badge({ tone = "neutral", children, className, title }: { tone?:
 
 export const STATUS: Record<string, { label: string; tone: Tone }> = {
   new: { label: "New", tone: "neutral" },
-  reviewed: { label: "Reviewed", tone: "accent" },
-  saved: { label: "Saved", tone: "accent" },
+  reviewed: { label: "Reviewed", tone: "neutral" },
+  saved: { label: "Saved", tone: "neutral" },
   ready: { label: "Ready to reply", tone: "warn" },
   replied: { label: "Replied", tone: "fresh" },
   dismissed: { label: "Dismissed", tone: "danger" },
@@ -41,7 +41,7 @@ export function StatusBadge({ status }: { status: string }) {
 }
 
 export const PRIORITY: Record<string, { label: string; tone: Tone }> = {
-  high: { label: "High", tone: "danger" },
+  high: { label: "High", tone: "accent" },
   medium: { label: "Medium", tone: "warn" },
   low: { label: "Low", tone: "neutral" },
   none: { label: "Not relevant", tone: "neutral" },

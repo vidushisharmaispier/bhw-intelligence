@@ -18,12 +18,12 @@ export default async function LoginPage() {
   if (await getSession()) redirect("/threads");
   return (
     <main className="grid min-h-screen lg:grid-cols-[minmax(0,1.15fr)_minmax(440px,1fr)]">
-      <section className="relative hidden overflow-hidden bg-[linear-gradient(140deg,#0a2a25_0%,#0f766e_55%,#0e7490_100%)] px-12 py-10 text-white lg:flex">
-        <div aria-hidden className="login-glow-a pointer-events-none absolute -top-40 -left-40 size-[520px] rounded-full bg-[radial-gradient(circle,rgb(52_211_153/0.28),transparent_65%)]" />
-        <div aria-hidden className="login-glow-b pointer-events-none absolute -right-40 -bottom-48 size-[600px] rounded-full bg-[radial-gradient(circle,rgb(34_211_238/0.22),transparent_65%)]" />
+      <section className="hero hidden border-0 px-12 py-10 lg:flex">
+        <div aria-hidden className="login-glow-a pointer-events-none absolute -top-40 -left-40 size-[520px] rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.10),transparent_65%)]" />
+        <div aria-hidden className="login-glow-b pointer-events-none absolute -right-40 -bottom-48 size-[600px] rounded-full bg-[radial-gradient(circle,rgb(249_115_22/0.20),transparent_65%)]" />
         <BubblePattern className="pointer-events-none absolute -right-20 -bottom-20 hidden w-[520px] text-white/[0.08] 2xl:block" />
         <div className="relative mx-auto flex w-full max-w-[560px] flex-col">
-          <Brand />
+          <Brand onDark />
 
           <div className="my-auto py-12">
             <h2 className="text-[40px] leading-[1.08] font-bold tracking-[-0.03em] text-balance">
@@ -37,7 +37,7 @@ export default async function LoginPage() {
                   <li key={step.title} className="relative flex gap-5 pb-8 last:pb-0">
                     {i < STEPS.length - 1 ? (
                       <span aria-hidden className="absolute top-12 bottom-1 left-[21px] w-0.5 overflow-hidden rounded-full bg-white/15">
-                        <span className={`absolute inset-0 rounded-full bg-emerald-300 ${i === 0 ? "login-line-1" : "login-line-2"}`} />
+                        <span className={`absolute inset-0 rounded-full bg-[#f97316] ${i === 0 ? "login-line-1" : "login-line-2"}`} />
                       </span>
                     ) : null}
                     <span style={delay} className="login-step-dot flex size-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white">
@@ -45,7 +45,7 @@ export default async function LoginPage() {
                     </span>
                     <div style={delay} className="login-step-text pt-1.5">
                       <p className="text-[16px] font-semibold text-white">{step.title}</p>
-                      <p className="mt-1 max-w-[44ch] text-[14px] leading-relaxed text-emerald-50/75">{step.text}</p>
+                      <p className="mt-1 max-w-[44ch] text-[14px] leading-relaxed text-white/65">{step.text}</p>
                     </div>
                   </li>
                 );

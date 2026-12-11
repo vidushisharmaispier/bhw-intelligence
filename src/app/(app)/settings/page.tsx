@@ -28,7 +28,7 @@ export default async function SettingsPage() {
   const categories = groups.map((g) => g.category);
 
   return (
-    <div className="mx-auto max-w-[1000px] space-y-6">
+    <div className="mx-auto max-w-[1200px] space-y-6">
       <PageHeader
         title="Settings"
         description="The topics threads are sorted into, and the keywords that decide it. Saving a change sorts every thread again straight away."

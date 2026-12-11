@@ -4,7 +4,6 @@ import { ExternalLink, MessageSquare, Clock, Inbox, Sparkles, Upload, FolderTree
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { Panel, StatCard } from "@/components/ui/card";
-import { BubblePattern } from "@/components/brand";
 import { Badge, PriorityBadge, StatusBadge, STATUS, PRIORITY } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
@@ -137,36 +136,35 @@ export default async function ThreadsPage({ searchParams }: PageProps<"/threads"
   };
 
   return (
-    <div className="mx-auto max-w-[1180px] space-y-6">
+    <div className="mx-auto max-w-[1360px] space-y-6">
       {/* What the last upload brought */}
-      <section className="relative overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#064e3b_0%,#0f766e_48%,#0e7490_100%)] px-6 py-8 text-white shadow-[0_20px_50px_-24px_rgb(6_78_59/0.8)] sm:px-10 sm:py-10">
-        <BubblePattern className="pointer-events-none absolute -top-6 right-0 hidden w-[420px] text-white/10 lg:block" />
+      <section className="hero rounded-[24px] px-6 py-8 text-white sm:px-10 sm:py-10">
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           {latest ? (
             <div>
-              <p className="text-[15px] text-emerald-50/85">Last upload: {formatDate(latest.exportedAt ?? latest.createdAt)}</p>
+              <p className="text-[15px] text-white/70">Last upload: {formatDate(latest.exportedAt ?? latest.createdAt)}</p>
               <p className="mt-3 text-[44px] leading-none font-bold tracking-[-0.03em] sm:text-[56px]">
-                {formatNumber(latest.postsNew)} <span className="text-emerald-200/80">new {latest.postsNew === 1 ? "reply" : "replies"}</span>
+                {formatNumber(latest.postsNew)} <span className="text-[#fdba74]">new {latest.postsNew === 1 ? "reply" : "replies"}</span>
               </p>
-              <p className="mt-3 text-[17px] text-emerald-50/90">
+              <p className="mt-3 text-[17px] text-white/80">
                 in {formatNumber(threadsWithNew)} {threadsWithNew === 1 ? "thread" : "threads"}
                 {latest.threadsNew ? `, including ${formatNumber(latest.threadsNew)} new ${latest.threadsNew === 1 ? "thread" : "threads"}` : ""}
               </p>
             </div>
           ) : (
             <div>
-              <p className="text-[15px] text-emerald-50/85">Nothing uploaded yet</p>
+              <p className="text-[15px] text-white/70">Nothing uploaded yet</p>
               <p className="mt-3 text-[40px] leading-none font-bold tracking-[-0.03em]">Start with today&apos;s file</p>
-              <p className="mt-3 text-[17px] text-emerald-50/90">Upload the BHW export and every thread and reply appears here.</p>
+              <p className="mt-3 text-[17px] text-white/80">Upload the BHW export and every thread and reply appears here.</p>
             </div>
           )}
           <div className="flex flex-wrap gap-2.5">
             {latest ? (
-              <Link href="/threads?fresh=1" className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-[15px] font-semibold text-emerald-900 shadow-sm hover:bg-emerald-50">
+              <Link href="/threads?fresh=1" className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[#161616] hover:bg-white/90">
                 <Sparkles className="size-4" /> See what&apos;s new
               </Link>
             ) : null}
-            <Link href="/upload" className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 text-[15px] font-medium text-white hover:bg-white/20">
+            <Link href="/upload" className="inline-flex h-11 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-[15px] font-medium text-white hover:bg-white/20">
               <Upload className="size-4" /> Upload today&apos;s file
             </Link>
           </div>
@@ -174,10 +172,10 @@ export default async function ThreadsPage({ searchParams }: PageProps<"/threads"
       </section>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard color="emerald" label="Threads saved" value={formatNumber(allThreads)} hint={`${formatNumber(allPosts)} posts stored`} />
-        <StatCard color="amber" label="New replies" value={formatNumber(latest?.postsNew ?? 0)} hint="From the last upload" />
-        <StatCard color="rose" label="Hiring requests" value={formatNumber(hiring)} hint="In Hire a Freelancer and Want To Buy" />
-        <StatCard color="sky" label="Text still missing" value={formatNumber(missingText)} hint="Fills in from a later upload" />
+        <StatCard label="Threads saved" value={formatNumber(allThreads)} hint={`${formatNumber(allPosts)} posts stored`} />
+        <StatCard label="New replies" value={formatNumber(latest?.postsNew ?? 0)} hint="From the last upload" />
+        <StatCard label="Hiring requests" value={formatNumber(hiring)} hint="In Hire a Freelancer and Want To Buy" />
+        <StatCard label="Text still missing" value={formatNumber(missingText)} hint="Fills in from a later upload" />
       </div>
 
       <Panel

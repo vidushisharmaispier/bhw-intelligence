@@ -12,8 +12,10 @@ function subscribe(onChange: () => void) {
 }
 const isDark = () => document.documentElement.classList.contains("dark");
 
-export function ThemeToggle({ className }: { className?: string }) {
-  const dark = useSyncExternalStore(subscribe, isDark, () => false);
+/** Switches between the dark and light look. `compact` shows a round icon button. */
+export function ThemeToggle({ className, compact = false }: { className?: string; compact?: boolean }) {
+  // Dark is the default, so the server assumes dark.
+  const dark = useSyncExternalStore(subscribe, isDark, () => true);
 
   function toggle() {
     const next = !dark;
@@ -24,16 +26,28 @@ export function ThemeToggle({ className }: { className?: string }) {
   }
 
   const Icon = dark ? Sun : Moon;
+  const label = dark ? "Light mode" : "Dark mode";
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={toggle}
+        title={label}
+        aria-label={label}
+        className={cn("flex size-9 items-center justify-center rounded-full border border-line bg-surface text-muted hover:text-ink", className)}
+      >
+        <Icon className="size-4" />
+      </button>
+    );
+  }
   return (
     <button
+      type="button"
       onClick={toggle}
-      className={cn(
-        "flex h-10 w-full items-center gap-2.5 rounded-lg border border-white/10 bg-white/5 px-3 text-sm text-emerald-50/85 transition-colors hover:bg-white/10",
-        className,
-      )}
+      className={cn("flex h-9 w-full items-center gap-3 rounded-full px-3 text-[14px] text-muted hover:bg-raised hover:text-ink", className)}
     >
       <Icon className="size-4" />
-      {dark ? "Light mode" : "Dark mode"}
+      {label}
     </button>
   );
 }
