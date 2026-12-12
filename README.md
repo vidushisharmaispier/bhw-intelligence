@@ -114,3 +114,5 @@ BHW Bot posts the day's export in `#bhw-planner` at 11:00. The app picks it up, 
 
    Vercel's own job stays as a backup.
 
+**Running it yourself (`npm run dev`, `npm start`, or on a server):** nothing else is needed. While the app is running it looks in Slack by itself: every 2 minutes from 10:55 to 11:35 India time, every 15 minutes until 14:00, then every hour (that catches a late file, or a day the app wasn't open at 11). The terminal shows `Slack timer: on` when it starts. A file that can't be imported is reported in Slack once, not at every look. To turn the timer off, set `SLACK_AUTO_CHECK=off`. On Vercel it is always off; the steps above do the job there.
+

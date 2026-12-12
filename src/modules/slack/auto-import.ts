@@ -5,8 +5,9 @@ import { ImportError, importExport, type ImportSummary } from "@/modules/import/
 import { SlackError, channelMessages, downloadText, postMessage, slackConfigured, type SlackFile, type SlackMessage } from "./client";
 
 // Picks up the daily BHW export that BHW Bot posts in Slack, imports it for the day it was posted,
-// and replies under the Slack message with what it added. Runs from the daily scheduled job and
-// from the "Check Slack now" button. Safe to run any number of times: a Slack file is imported once.
+// and replies under the Slack message with what it added. Runs from the app's own timer (see timer.ts),
+// the scheduled job on Vercel, and the "Check Slack now" button. Safe to run any number of times:
+// a Slack file is imported once, and a failure is posted in Slack once.
 
 const MAX_JSON_BYTES = 50 * 1024 * 1024;
 const LOOK_BACK_DAYS = 3; // also catches a day the job didn't run
@@ -49,8 +50,27 @@ function failureText(fileName: string, reason: string) {
   return `:warning: Couldn't import *${fileName}* into BHW Intelligence: ${reason}${url ? `\nUpload it by hand: <${url}/upload|Upload page>` : ""}`;
 }
 
-/** Checks Slack for new export files and imports them, oldest first. */
-export async function importFromSlack(options: { notify?: boolean } = {}): Promise<SlackRunResult> {
+// One check at a time in this server, whoever starts it (the timer and the button share this).
+const lock = globalThis as unknown as { __bhwSlackRun?: Promise<SlackRunResult> | null };
+
+/** Checks Slack for new export files and imports them, oldest first.
+ *  `quiet` (the timer) leaves no "Slack checked" line in history unless something was imported or failed. */
+export async function importFromSlack(options: { notify?: boolean; quiet?: boolean } = {}): Promise<SlackRunResult> {
+  if (lock.__bhwSlackRun) return lock.__bhwSlackRun;
+  lock.__bhwSlackRun = runImport(options).finally(() => {
+    lock.__bhwSlackRun = null;
+  });
+  return lock.__bhwSlackRun;
+}
+
+/** Whether a failure for this Slack file was already posted, so the timer doesn't repeat it. */
+async function failureAlreadyPosted(fileId: string) {
+  const since = new Date(Date.now() - (LOOK_BACK_DAYS + 1) * 86_400_000);
+  const n = await db.activity.count({ where: { action: "slack_failed", createdAt: { gte: since }, detail: { path: ["fileId"], equals: fileId } } });
+  return n > 0;
+}
+
+async function runImport(options: { notify?: boolean; quiet?: boolean }): Promise<SlackRunResult> {
   if (!slackConfigured()) throw new SlackError("Slack isn't set up: add SLACK_BOT_TOKEN and SLACK_CHANNEL_ID, then restart or redeploy.");
   const started = Date.now();
   const notify = options.notify ?? true;
@@ -93,15 +113,17 @@ export async function importFromSlack(options: { notify?: boolean } = {}): Promi
       const reason = err instanceof ImportError || err instanceof SlackError ? err.message : "the import stopped part-way. Checking again picks it up.";
       console.error(JSON.stringify({ level: "error", msg: "slack import failed", file: file.name, err: String(err) }));
       results.push({ fileName: file.name, day, outcome: "failed", message: reason });
-      if (notify) await postMessage(failureText(file.name, reason), message.ts).catch((e) => console.error("Slack reply failed", e));
+      if (notify && !(await failureAlreadyPosted(file.id))) {
+        await postMessage(failureText(file.name, reason), message.ts).catch((e) => console.error("Slack reply failed", e));
+        await db.activity.create({ data: { action: "slack_failed", detail: { fileId: file.id, fileName: file.name, reason } } });
+      }
     }
   }
 
-  await db.activity.create({
-    data: {
-      action: "slack_checked",
-      detail: { files: files.length, imported: results.filter((r) => r.outcome === "imported").length, failed: results.filter((r) => r.outcome === "failed").length },
-    },
-  });
+  const imported = results.filter((r) => r.outcome === "imported").length;
+  const failed = results.filter((r) => r.outcome === "failed").length;
+  if (!options.quiet || imported || failed) {
+    await db.activity.create({ data: { action: "slack_checked", detail: { files: files.length, imported, failed } } });
+  }
   return { checked: files.length, results };
 }
