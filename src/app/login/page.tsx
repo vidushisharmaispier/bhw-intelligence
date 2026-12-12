@@ -20,7 +20,7 @@ export default async function LoginPage() {
     <main className="grid min-h-screen lg:grid-cols-[minmax(0,1.15fr)_minmax(440px,1fr)]">
       <section className="hero hidden border-0 px-12 py-10 lg:flex">
         <div aria-hidden className="login-glow-a pointer-events-none absolute -top-40 -left-40 size-[520px] rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.10),transparent_65%)]" />
-        <div aria-hidden className="login-glow-b pointer-events-none absolute -right-40 -bottom-48 size-[600px] rounded-full bg-[radial-gradient(circle,rgb(249_115_22/0.20),transparent_65%)]" />
+        <div aria-hidden className="login-glow-b pointer-events-none absolute -right-40 -bottom-48 size-[600px] rounded-full bg-[radial-gradient(circle,var(--glow),transparent_65%)]" />
         <BubblePattern className="pointer-events-none absolute -right-20 -bottom-20 hidden w-[520px] text-white/[0.08] 2xl:block" />
         <div className="relative mx-auto flex w-full max-w-[560px] flex-col">
           <Brand onDark />
@@ -37,7 +37,7 @@ export default async function LoginPage() {
                   <li key={step.title} className="relative flex gap-5 pb-8 last:pb-0">
                     {i < STEPS.length - 1 ? (
                       <span aria-hidden className="absolute top-12 bottom-1 left-[21px] w-0.5 overflow-hidden rounded-full bg-white/15">
-                        <span className={`absolute inset-0 rounded-full bg-[#f97316] ${i === 0 ? "login-line-1" : "login-line-2"}`} />
+                        <span className={`absolute inset-0 rounded-full bg-accent ${i === 0 ? "login-line-1" : "login-line-2"}`} />
                       </span>
                     ) : null}
                     <span style={delay} className="login-step-dot flex size-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white">

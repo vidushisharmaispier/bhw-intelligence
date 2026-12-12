@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { requireSession } from "@/lib/auth";
-import { SIDEBAR_COOKIE, THEME_COOKIE } from "@/lib/look";
+import { PALETTE_COOKIE, SIDEBAR_COOKIE, THEME_COOKIE, readPalette } from "@/lib/look";
 import { AppFrame } from "./sidebar";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
@@ -9,7 +9,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <AppFrame
       email={session.email}
-      initialDark={jar.get(THEME_COOKIE)?.value !== "light"}
+      initialDark={jar.get(THEME_COOKIE)?.value === "dark"}
+      initialPalette={readPalette(jar.get(PALETTE_COOKIE)?.value)}
       initialRail={jar.get(SIDEBAR_COOKIE)?.value === "rail"}
     >
       {children}

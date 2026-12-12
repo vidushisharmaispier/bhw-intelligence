@@ -1,12 +1,196 @@
 @import "tailwindcss";
 
-/* Dark is the default look; light mode is used when you pick it (the .dark class on <html> is
-   added before the page paints unless you chose light). */
+/* Light is the default look; dark is used when you pick it (the .dark class on <html>).
+   Three palettes: Sky (the default), Lagoon (data-palette="lagoon") and Orange, the original look (data-palette="orange"). Both come from cookies, set on the server. */
 @custom-variant dark (&:where(.dark, .dark *));
 /* The sidebar shrunk to icons (the .rail class on <html>). */
 @custom-variant rail (&:where(.rail, .rail *));
 
 :root {
+  /* Light: soft sky. White cards on a pale blue page, one sky-blue accent, gentle mint, amber, coral and lavender. */
+  color-scheme: light;
+  --bg: #f3f7fb;
+  --surface: #ffffff;
+  --raised: #f1f6fb;
+  --line: #e2eaf3;
+  --line-strong: #cfdbe8;
+  --ink: #1e2a38;
+  --muted: #5f6f82;
+  --faint: #98a6b6;
+  --primary: #3d8fd6;
+  --primary-ink: #ffffff;
+  --accent: #3d8fd6;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3f1fd;
+  --fresh: #2f9e7a;
+  --fresh-soft: #e3f5ee;
+  --warn: #b7791f;
+  --warn-soft: #fdf3e1;
+  --danger: #d0605e;
+  --danger-soft: #fde9e8;
+  --violet: #7c6fd0;
+  --violet-soft: #efedfc;
+  --sidebar: #ffffff;
+  --shadow: 0 1px 2px rgb(30 42 56 / 0.04), 0 8px 24px -18px rgb(30 60 100 / 0.18);
+  /* Special surfaces: the hero card, the one featured card, charts and the priority ramp. */
+  --hero: linear-gradient(135deg, #2a71b5, #3d8fd6 55%, #62aee9);
+  --hero-line: transparent;
+  --highlight: #ffffff;
+  --featured: linear-gradient(135deg, #e3f1fd, #efeafd);
+  --featured-ink: #1e3a5a;
+  --featured-muted: rgb(30 58 90 / 0.72);
+  --featured-icon: rgb(61 143 214 / 0.15);
+  --featured-shadow: none;
+  --chart-ink: #cfe3f5;
+  --chart-accent: #5aa7e6;
+  --ramp-1: #2f7fc4; --ramp-1-ink: #ffffff;
+  --ramp-2: #5aa7e6; --ramp-2-ink: #ffffff;
+  --ramp-3: #a9d3f5; --ramp-3-ink: #163a5c;
+  --ramp-4: #dcecfa; --ramp-4-ink: #2b4a6a;
+  --brand-bg: #17212c; --brand-ring: rgb(124 192 245 / 0.25); --brand-accent: #7cc0f5; --glow: rgb(124 192 245 / 0.16);
+}
+
+.dark {
+  /* Dark: deep navy, a calm mid-blue for the active item and buttons, a lighter sky for links and numbers. */
+  color-scheme: dark;
+  --bg: #0f1722;
+  --surface: #151f2c;
+  --raised: #1b2736;
+  --line: #223044;
+  --line-strong: #2d3f56;
+  --ink: #e8eff7;
+  --muted: #9aabbe;
+  --faint: #66788d;
+  --primary: #3d8ad0;
+  --primary-ink: #ffffff;
+  --accent: #7ab8ee;
+  --accent-ink: #0b1520;
+  --accent-soft: rgb(122 184 238 / 0.14);
+  --fresh: #74c9a6;
+  --fresh-soft: rgb(116 201 166 / 0.13);
+  --warn: #e8bd6a;
+  --warn-soft: rgb(232 189 106 / 0.13);
+  --danger: #ec918f;
+  --danger-soft: rgb(236 145 143 / 0.13);
+  --violet: #ab9fec;
+  --violet-soft: rgb(171 159 236 / 0.14);
+  --sidebar: #0c131d;
+  --shadow: none;
+  --hero: radial-gradient(60% 130% at 88% -25%, rgb(90 160 225 / 0.30), transparent 62%), linear-gradient(160deg, #16263a, #111b29);
+  --hero-line: rgb(122 184 238 / 0.16);
+  --highlight: #9fd0fb;
+  --featured: radial-gradient(90% 120% at 100% 0%, rgb(122 184 238 / 0.22), transparent 70%), linear-gradient(150deg, #1b3048, #182436);
+  --featured-ink: #e8eff7;
+  --featured-muted: rgb(232 239 247 / 0.68);
+  --featured-icon: rgb(122 184 238 / 0.18);
+  --featured-shadow: inset 0 0 0 1px rgb(122 184 238 / 0.28);
+  --chart-ink: #34507a;
+  --chart-accent: #5aa3e0;
+  --ramp-1: #9fd0fb; --ramp-1-ink: #0b1520;
+  --ramp-2: #5aa3e0; --ramp-2-ink: #0b1520;
+  --ramp-3: #33689a; --ramp-3-ink: #ffffff;
+  --ramp-4: #213a56; --ramp-4-ink: #dce8f4;
+  --brand-bg: #17212c; --brand-ring: rgb(124 192 245 / 0.25); --brand-accent: #7cc0f5; --glow: rgb(124 192 245 / 0.16);
+}
+
+/* The Lagoon palette: deep teal and mist, with a teal sidebar and top bar (the extra Lagoon rules are near the end). */
+html[data-palette="lagoon"] {
+  /* Light: misty grey-teal page, white cards, deep teal for buttons and highlights. */
+  color-scheme: light;
+  --bg: #eef2f3;
+  --surface: #ffffff;
+  --raised: #f3f7f7;
+  --line: #dfe7e9;
+  --line-strong: #c9d7da;
+  --ink: #10242b;
+  --muted: #5d7177;
+  --faint: #93a5aa;
+  --primary: #0f4c5c;
+  --primary-ink: #ffffff;
+  --accent: #1d6b7d;
+  --accent-ink: #ffffff;
+  --accent-soft: #e1eef0;
+  --fresh: #21795c;
+  --fresh-soft: #e2f2ec;
+  --warn: #9a6a17;
+  --warn-soft: #fbf0dc;
+  --danger: #c0504d;
+  --danger-soft: #fbe6e5;
+  --violet: #5f5aa8;
+  --violet-soft: #ecebf7;
+  --sidebar: #0c3f4d;
+  --shadow: 0 1px 2px rgb(16 36 43 / 0.04), 0 18px 40px -28px rgb(16 36 43 / 0.28);
+  --hero: radial-gradient(80% 120% at 92% 115%, rgb(169 203 209 / 0.5), transparent 60%), linear-gradient(150deg, #0f4c5c, #0a3441 75%);
+  --hero-line: transparent;
+  --highlight: #a9dbe3;
+  --featured: radial-gradient(80% 90% at 100% 100%, rgb(169 203 209 / 0.55), transparent 60%), linear-gradient(150deg, #0f4c5c, #0a3441 70%);
+  --featured-ink: #ffffff;
+  --featured-muted: rgb(255 255 255 / 0.78);
+  --featured-icon: rgb(255 255 255 / 0.15);
+  --featured-shadow: 0 22px 40px -26px rgb(10 52 65 / 0.8);
+  --chart-ink: #c3d8dc;
+  --chart-accent: repeating-linear-gradient(135deg, #0f4c5c 0 3px, #3e7f8c 3px 6px);
+  --ramp-1: #0f4c5c; --ramp-1-ink: #ffffff;
+  --ramp-2: #3e7f8c; --ramp-2-ink: #ffffff;
+  --ramp-3: #8fb7be; --ramp-3-ink: #10242b;
+  --ramp-4: #d5e5e8; --ramp-4-ink: #2b4a52;
+  --brand-bg: #0f4c5c; --brand-ring: rgb(255 255 255 / 0.25); --brand-accent: #a9dbe3; --glow: rgb(62 127 140 / 0.3);
+  /* Used only by the Lagoon sidebar, top bar and page tint. */
+  --lagoon-side: radial-gradient(120% 50% at 0% 100%, rgb(62 127 140 / 0.45), transparent 70%), linear-gradient(180deg, #0a3441, #0c3f4d 60%, #0e4757);
+  --lagoon-top: linear-gradient(105deg, #0c3f4d 0%, #0f4c5c 35%, #3e7f8c 72%, #5d97a2 100%);
+  --lagoon-wash: radial-gradient(70% 100% at 80% 0%, rgb(62 127 140 / 0.16), transparent 70%), linear-gradient(180deg, rgb(15 76 92 / 0.09), transparent);
+}
+
+html[data-palette="lagoon"].dark {
+  /* Dark: near-black teal, lighter teal for buttons and highlights. */
+  color-scheme: dark;
+  --bg: #0b161a;
+  --surface: #101f24;
+  --raised: #16292f;
+  --line: #1d3138;
+  --line-strong: #284047;
+  --ink: #e6f0f2;
+  --muted: #97adb3;
+  --faint: #627a80;
+  --primary: #4fa3b3;
+  --primary-ink: #04161b;
+  --accent: #74c3cf;
+  --accent-ink: #04161b;
+  --accent-soft: rgb(116 195 207 / 0.14);
+  --fresh: #6fcfa8;
+  --fresh-soft: rgb(111 207 168 / 0.13);
+  --warn: #e6bf6e;
+  --warn-soft: rgb(230 191 110 / 0.13);
+  --danger: #ee948f;
+  --danger-soft: rgb(238 148 143 / 0.13);
+  --violet: #aaa3ec;
+  --violet-soft: rgb(170 163 236 / 0.14);
+  --sidebar: #081114;
+  --shadow: none;
+  --hero: radial-gradient(80% 120% at 92% 115%, rgb(62 127 140 / 0.45), transparent 60%), linear-gradient(150deg, #123c47, #0c252c 75%);
+  --hero-line: rgb(116 195 207 / 0.15);
+  --highlight: #8fd6e1;
+  --featured: radial-gradient(90% 120% at 100% 100%, rgb(116 195 207 / 0.28), transparent 65%), linear-gradient(150deg, #14414c, #0e2a31);
+  --featured-ink: #e6f0f2;
+  --featured-muted: rgb(230 240 242 / 0.7);
+  --featured-icon: rgb(116 195 207 / 0.18);
+  --featured-shadow: inset 0 0 0 1px rgb(116 195 207 / 0.25);
+  --chart-ink: #234850;
+  --chart-accent: repeating-linear-gradient(135deg, #74c3cf 0 3px, #3e8f9c 3px 6px);
+  --ramp-1: #a9dbe3; --ramp-1-ink: #04161b;
+  --ramp-2: #5fb3c2; --ramp-2-ink: #04161b;
+  --ramp-3: #2f7482; --ramp-3-ink: #ffffff;
+  --ramp-4: #1c3f47; --ramp-4-ink: #dce9ec;
+  --brand-bg: #0f4c5c; --brand-ring: rgb(255 255 255 / 0.2); --brand-accent: #8fd6e1; --glow: rgb(62 127 140 / 0.3);
+  --lagoon-side: radial-gradient(120% 50% at 0% 100%, rgb(62 127 140 / 0.25), transparent 70%), linear-gradient(180deg, #071518, #0a1f25 60%, #0c262d);
+  --lagoon-top: linear-gradient(105deg, #0a2a33 0%, #0f3d48 40%, #1d5a66 75%, #2a6c78 100%);
+  --lagoon-wash: radial-gradient(70% 100% at 80% 0%, rgb(62 127 140 / 0.2), transparent 70%), linear-gradient(180deg, rgb(15 76 92 / 0.14), transparent);
+}
+
+/* The Orange palette (pick it with the Sky / Orange switch in the top bar): the original look.
+   Warm paper, black ink and one orange accent in light; graphite and orange in dark.
+   It sets every token Sky sets, so nothing of Sky shows through. */
+html[data-palette="orange"] {
   /* Light: warm paper, black ink, one orange accent. */
   color-scheme: light;
   --bg: #f2f0eb;
@@ -32,9 +216,25 @@
   --violet-soft: #ede7fd;
   --sidebar: #ffffff;
   --shadow: 0 1px 2px rgb(22 22 22 / 0.04), 0 8px 24px -16px rgb(22 22 22 / 0.12);
+  /* The hero card is graphite in both looks, with a soft orange glow. */
+  --hero: radial-gradient(70% 120% at 85% 0%, rgb(255 255 255 / 0.10), transparent 60%), radial-gradient(50% 80% at 100% 100%, rgb(249 115 22 / 0.16), transparent 65%), linear-gradient(180deg, #1b1b1b, #121212);
+  --hero-line: rgb(255 255 255 / 0.07);
+  --highlight: #fdba74;
+  --featured: linear-gradient(160deg, #f6823a, #e2560f);
+  --featured-ink: #ffffff;
+  --featured-muted: rgb(255 255 255 / 0.82);
+  --featured-icon: rgb(255 255 255 / 0.18);
+  --featured-shadow: 0 12px 30px -16px rgb(226 86 15 / 0.7);
+  --chart-ink: #262626;
+  --chart-accent: #e8631c;
+  --ramp-1: #7c2d12; --ramp-1-ink: #ffffff;
+  --ramp-2: #c2410c; --ramp-2-ink: #ffffff;
+  --ramp-3: #ea580c; --ramp-3-ink: #1c1917;
+  --ramp-4: #fb923c; --ramp-4-ink: #1c1917;
+  --brand-bg: #161616; --brand-ring: rgb(255 255 255 / 0.08); --brand-accent: #f97316; --glow: rgb(249 115 22 / 0.2);
 }
 
-.dark {
+html[data-palette="orange"].dark {
   /* Dark: graphite greys, white ink, the same orange accent. */
   color-scheme: dark;
   --bg: #0b0b0b;
@@ -60,6 +260,12 @@
   --violet-soft: rgb(167 139 250 / 0.14);
   --sidebar: #0b0b0b;
   --shadow: none;
+  --chart-ink: #9a9a9a;
+  --chart-accent: #ea6a17;
+  --ramp-1: #fdba74; --ramp-1-ink: #1c1917;
+  --ramp-2: #fb923c; --ramp-2-ink: #1c1917;
+  --ramp-3: #ea580c; --ramp-3-ink: #1c1917;
+  --ramp-4: #c2410c; --ramp-4-ink: #ffffff;
 }
 
 @theme inline {
@@ -109,17 +315,18 @@ body {
   }
 }
 
-/* The dark card at the top of the main pages, in both themes: graphite with a soft light. */
+/* The coloured card at the top of the main pages: sky blue in light, night blue in dark. */
 .hero {
   position: relative;
   overflow: hidden;
   isolation: isolate;
   color: #fff;
-  border: 1px solid rgb(255 255 255 / 0.07);
-  background:
-    radial-gradient(70% 120% at 85% 0%, rgb(255 255 255 / 0.10), transparent 60%),
-    radial-gradient(50% 80% at 100% 100%, rgb(249 115 22 / 0.16), transparent 65%),
-    linear-gradient(180deg, #1b1b1b, #121212);
+  border: 1px solid var(--hero-line);
+  background: var(--hero);
+}
+
+::selection {
+  background: var(--accent-soft);
 }
 
 mark {
@@ -155,9 +362,9 @@ mark {
   35%, 100% { opacity: 0.5; }
 }
 @keyframes login-step-dot {
-  0% { background-color: rgb(255 255 255 / 0.08); color: #fff; box-shadow: 0 0 0 0 rgb(249 115 22 / 0); }
-  4%, 30% { background-color: #f97316; color: #160a02; box-shadow: 0 0 0 8px rgb(249 115 22 / 0.2); }
-  35%, 100% { background-color: rgb(255 255 255 / 0.08); color: #fff; box-shadow: 0 0 0 0 rgb(249 115 22 / 0); }
+  0% { background-color: rgb(255 255 255 / 0.08); color: #fff; box-shadow: 0 0 0 0 rgb(124 192 245 / 0); }
+  4%, 30% { background-color: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 8px var(--accent-soft); }
+  35%, 100% { background-color: rgb(255 255 255 / 0.08); color: #fff; box-shadow: 0 0 0 0 rgb(124 192 245 / 0); }
 }
 @keyframes login-step-icon {
   0%, 4% { transform: translateY(0) scale(1); }
@@ -199,4 +406,59 @@ mark {
 @keyframes slide {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(300%); }
+}
+
+/* Lagoon only: the deep teal sidebar and top bar (both re-colour what is inside them for white text),
+   the fine dot texture, and the soft tint behind the top of each page. Other palettes hide the tint. */
+.page-wash {
+  display: none;
+}
+html[data-palette="lagoon"] .page-wash {
+  display: block;
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 360px;
+  pointer-events: none;
+  background: var(--lagoon-wash);
+}
+html[data-palette="lagoon"] .app-side,
+html[data-palette="lagoon"] .app-top {
+  --ink: #ffffff;
+  --muted: rgb(255 255 255 / 0.8);
+  --faint: rgb(255 255 255 / 0.6);
+  --raised: rgb(255 255 255 / 0.1);
+  --line: rgb(255 255 255 / 0.14);
+  --line-strong: rgb(255 255 255 / 0.3);
+  --surface: rgb(255 255 255 / 0.12);
+  --primary: #ffffff;
+  --primary-ink: #0f4c5c;
+  --accent: #ffffff;
+  --accent-soft: rgb(255 255 255 / 0.22);
+  --brand-bg: rgb(255 255 255 / 0.12);
+  --brand-ring: rgb(255 255 255 / 0.28);
+  color: var(--ink);
+}
+html[data-palette="lagoon"] .app-side {
+  background: var(--lagoon-side);
+}
+html[data-palette="lagoon"].dark .app-side {
+  --primary: rgb(116 195 207 / 0.18);
+  --primary-ink: #ffffff;
+}
+html[data-palette="lagoon"] .app-top {
+  border-color: transparent;
+  background: radial-gradient(rgb(255 255 255 / 0.07) 0.7px, transparent 0.8px) 0 0 / 4px 4px, var(--lagoon-top);
+}
+html[data-palette="lagoon"] .app-top input::placeholder {
+  color: rgb(255 255 255 / 0.7);
+}
+html[data-palette="lagoon"] .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(rgb(255 255 255 / 0.08) 0.7px, transparent 0.8px) 0 0 / 4px 4px;
+  -webkit-mask: linear-gradient(115deg, #000, transparent 70%);
+  mask: linear-gradient(115deg, #000, transparent 70%);
 }

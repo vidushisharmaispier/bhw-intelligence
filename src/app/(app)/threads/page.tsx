@@ -144,7 +144,7 @@ export default async function ThreadsPage({ searchParams }: PageProps<"/threads"
             <div>
               <p className="text-[15px] text-white/70">Last upload: {formatDate(latest.dataDate)}</p>
               <p className="mt-3 text-[44px] leading-none font-bold tracking-[-0.03em] sm:text-[56px]">
-                {formatNumber(latest.postsNew)} <span className="text-[#fdba74]">new {latest.postsNew === 1 ? "reply" : "replies"}</span>
+                {formatNumber(latest.postsNew)} <span className="text-[var(--highlight)]">new {latest.postsNew === 1 ? "reply" : "replies"}</span>
               </p>
               <p className="mt-3 text-[17px] text-white/80">
                 in {formatNumber(threadsWithNew)} {threadsWithNew === 1 ? "thread" : "threads"}

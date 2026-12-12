@@ -46,7 +46,7 @@ export function Panel({
 
 /**
  * A figure card: label, big number, one line of context. Can link to the threads behind it.
- * `featured` makes it the one orange card on a page, for the number that needs you most.
+ * `featured` makes it the one highlighted card on a page, for the number that needs you most.
  */
 export function StatCard({
   label, value, hint, icon: Icon, href, featured = false,
@@ -56,12 +56,12 @@ export function StatCard({
   const body = (
     <div className="relative flex h-full flex-col">
       <div className="flex items-center justify-between gap-2">
-        <div className={cn("text-[13.5px] font-medium", featured ? "text-white/85" : "text-muted")}>{label}</div>
+        <div className={cn("text-[13.5px] font-medium", featured ? "text-[var(--featured-muted)]" : "text-muted")}>{label}</div>
         {Icon ? (
           <span
             className={cn(
               "inline-flex size-8 shrink-0 items-center justify-center rounded-full",
-              featured ? "bg-white/20 text-white" : "border border-line bg-raised text-ink",
+              featured ? "bg-[var(--featured-icon)] text-[var(--featured-ink)]" : "border border-line bg-raised text-ink",
             )}
           >
             <Icon className="size-4" strokeWidth={2} />
@@ -69,13 +69,13 @@ export function StatCard({
         ) : null}
       </div>
       <div className="mt-3 text-[30px] leading-none font-bold tracking-[-0.03em] sm:text-[36px]">{value}</div>
-      {hint ? <div className={cn("mt-auto pt-3 text-[13px] leading-snug", featured ? "text-white/85" : "text-muted")}>{hint}</div> : null}
+      {hint ? <div className={cn("mt-auto pt-3 text-[13px] leading-snug", featured ? "text-[var(--featured-muted)]" : "text-muted")}>{hint}</div> : null}
     </div>
   );
   const cls = cn(
     "relative block overflow-hidden rounded-[20px] px-5 py-5",
     featured
-      ? "bg-[linear-gradient(160deg,#f6823a,#e2560f)] text-white shadow-[0_12px_30px_-16px_rgb(226_86_15/0.7)]"
+      ? "[background:var(--featured)] text-[var(--featured-ink)] shadow-[var(--featured-shadow)]"
       : "border border-line bg-surface shadow-panel",
   );
   return href ? (

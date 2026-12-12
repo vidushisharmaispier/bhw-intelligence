@@ -134,7 +134,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                 <p className="mt-2 text-[15px] text-white/80">new {started === 1 ? "thread" : "threads"} started</p>
               </div>
               <div>
-                <p className="text-[52px] leading-none font-bold tracking-[-0.03em] text-[#fdba74]">{formatNumber(newReplies)}</p>
+                <p className="text-[52px] leading-none font-bold tracking-[-0.03em] text-[var(--highlight)]">{formatNumber(newReplies)}</p>
                 <p className="mt-2 text-[15px] text-white/80">new {newReplies === 1 ? "reply" : "replies"} posted</p>
               </div>
             </div>
@@ -180,10 +180,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           unit="threads"
           empty="No ranked threads in this period yet. Rank them on the Priority page."
           parts={[
-            { label: "High", value: count("high"), href: "/threads?priority=high", note: "They want to buy something you sell", className: "bg-[#7c2d12] text-white dark:bg-[#fdba74] dark:text-[#1c1917]" },
-            { label: "Medium", value: count("medium"), href: "/threads?priority=medium", note: "On your topics, worth a helpful reply", className: "bg-[#c2410c] text-white dark:bg-[#fb923c] dark:text-[#1c1917]" },
-            { label: "Low", value: count("low"), href: "/threads?priority=low", note: "Loosely related, or mostly sellers", className: "bg-[#ea580c] text-[#1c1917] dark:bg-[#ea580c] dark:text-[#1c1917]" },
-            { label: "Not relevant", value: count("none"), href: "/threads?priority=none", note: "Nothing to do with your services", className: "bg-[#fb923c] text-[#1c1917] dark:bg-[#c2410c] dark:text-white" },
+            { label: "High", value: count("high"), href: "/threads?priority=high", note: "They want to buy something you sell", className: "bg-[var(--ramp-1)] text-[var(--ramp-1-ink)]" },
+            { label: "Medium", value: count("medium"), href: "/threads?priority=medium", note: "On your topics, worth a helpful reply", className: "bg-[var(--ramp-2)] text-[var(--ramp-2-ink)]" },
+            { label: "Low", value: count("low"), href: "/threads?priority=low", note: "Loosely related, or mostly sellers", className: "bg-[var(--ramp-3)] text-[var(--ramp-3-ink)]" },
+            { label: "Not relevant", value: count("none"), href: "/threads?priority=none", note: "Nothing to do with your services", className: "bg-[var(--ramp-4)] text-[var(--ramp-4-ink)]" },
           ]}
         />
       </Panel>

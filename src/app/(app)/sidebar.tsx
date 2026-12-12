@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 import { logoutAction } from "@/app/login/actions";
 import { Brand, BrandMark } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { PaletteSwitch } from "@/components/palette-switch";
+import type { Palette } from "@/lib/look";
 import { SIDEBAR_COOKIE, saveLook } from "@/lib/look";
 
 const GROUPS = [
@@ -117,8 +119,8 @@ function LogoutRow({ email }: { email: string }) {
 }
 
 export function AppFrame({
-  email, initialDark, initialRail, children,
-}: { email: string; initialDark: boolean; initialRail: boolean; children: React.ReactNode }) {
+  email, initialDark, initialPalette, initialRail, children,
+}: { email: string; initialDark: boolean; initialPalette: Palette; initialRail: boolean; children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const isActive = useActive();
@@ -152,7 +154,7 @@ export function AppFrame({
   return (
     <div className="min-h-screen">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-line bg-surface transition-[width] duration-200 lg:flex lg:rail:w-[76px]">
+      <aside className="app-side fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-line bg-surface transition-[width] duration-200 lg:flex lg:rail:w-[76px]">
         <div className="flex h-16 shrink-0 items-center px-5 lg:rail:justify-center lg:rail:px-0">
           <Link href="/dashboard" aria-label="BHW Intelligence, go to Dashboard">
             <span className="lg:rail:hidden">
@@ -173,7 +175,7 @@ export function AppFrame({
       {drawer ? (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button type="button" aria-label="Close menu" className="absolute inset-0 bg-black/55" onClick={() => setDrawer(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col border-r border-line bg-surface">
+          <div className="app-side absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col border-r border-line bg-surface">
             <div className="flex h-16 shrink-0 items-center justify-between px-4">
               <Brand />
               <button
@@ -193,9 +195,11 @@ export function AppFrame({
         </div>
       ) : null}
 
-      <div className="transition-[padding] duration-200 lg:pl-[248px] lg:rail:pl-[76px]">
+      <div className="relative transition-[padding] duration-200 lg:pl-[248px] lg:rail:pl-[76px]">
+        {/* A soft tint behind the top of each page; only some palettes show it (see globals.css). */}
+        <div aria-hidden className="page-wash" />
         {/* Top bar */}
-        <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-md">
+        <header className="app-top sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-md">
           <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button
               type="button"
@@ -244,12 +248,13 @@ export function AppFrame({
                   />
                 </form>
               ) : null}
+              <PaletteSwitch initialPalette={initialPalette} />
               <ThemeToggle compact initialDark={initialDark} />
             </div>
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="relative mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
       </div>
     </div>
   );

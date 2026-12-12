@@ -3,12 +3,12 @@ export function BrandMark({ size = 36 }: { size?: number }) {
   return (
     <span
       aria-hidden
-      className="relative inline-flex shrink-0 items-center justify-center rounded-[10px] bg-[#161616] ring-1 ring-white/10"
+      className="relative inline-flex shrink-0 items-center justify-center rounded-[10px] bg-[var(--brand-bg)] ring-1 ring-[var(--brand-ring)]"
       style={{ width: size, height: size }}
     >
       <svg width={size * 0.72} height={size * 0.72} viewBox="6 5 24 24">
         <path d="M9 11.5A3.5 3.5 0 0 1 12.5 8h9A3.5 3.5 0 0 1 25 11.5v5a3.5 3.5 0 0 1-3.5 3.5H16l-4.2 3.1c-.4.3-1 0-1-.5V20A3.5 3.5 0 0 1 9 17V11.5Z" fill="#fff" />
-        <path d="M27.5 14.6V18a5.5 5.5 0 0 1-5.5 5.5h-4.6a3 3 0 0 0 2.6 1.5h3.2l3.6 2.7c.4.3 1 0 1-.5V25a3 3 0 0 0 1.7-2.7v-5a3 3 0 0 0-2-2.7Z" fill="#f97316" />
+        <path d="M27.5 14.6V18a5.5 5.5 0 0 1-5.5 5.5h-4.6a3 3 0 0 0 2.6 1.5h3.2l3.6 2.7c.4.3 1 0 1-.5V25a3 3 0 0 0 1.7-2.7v-5a3 3 0 0 0-2-2.7Z" fill="var(--brand-accent)" />
       </svg>
     </span>
   );

@@ -15,7 +15,7 @@ const isDark = () => document.documentElement.classList.contains("dark");
 
 /** Switches between the dark and light look. `compact` shows a round icon button.
  *  `initialDark` is what the server drew (from the theme cookie), so the icon is right from the start. */
-export function ThemeToggle({ className, compact = false, initialDark = true }: { className?: string; compact?: boolean; initialDark?: boolean }) {
+export function ThemeToggle({ className, compact = false, initialDark = false }: { className?: string; compact?: boolean; initialDark?: boolean }) {
   const dark = useSyncExternalStore(subscribe, isDark, () => initialDark);
 
   function toggle() {

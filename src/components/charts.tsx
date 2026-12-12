@@ -11,10 +11,10 @@ import { cn, formatNumber } from "@/lib/utils";
 
 export type Datum = { label: string; value: number; href?: string; hint?: string; icon?: ReactNode };
 
-/** Bar colours: ink (the quiet default) and the orange accent, for light and dark mode. */
+/** Bar colours: ink (the quiet default) and the accent; colours come from the theme (globals.css). */
 export const TONES = {
-  ink: { solid: "bg-[#262626] dark:bg-[#9a9a9a]" },
-  accent: { solid: "bg-[#e8631c] dark:bg-[#ea6a17]" },
+  ink: { solid: "bg-[var(--chart-ink)]" },
+  accent: { solid: "[background:var(--chart-accent)]" },
 } as const;
 export type Tone = keyof typeof TONES;
 
